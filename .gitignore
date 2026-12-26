@@ -21,4 +21,6 @@ next-env.d.ts
 # Runtime local NoSQL DB & uploaded images
 /data/db/
 /data/uploads/
+/promo/_work/
+
 
