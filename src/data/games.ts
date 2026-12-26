@@ -54,6 +54,33 @@ export const STORE_GENRES: StoreGenre[] = [
 
 export const GAMES: GameEntry[] = [
   {
+    id: 'treeline-downhill',
+    title: 'Treeline Downhill',
+    creator: 'lch-games.itch.io',
+    genre: 'Racing',
+    subgenres: ['Racing', 'Sports', 'Action'],
+    tech: 'HTML5',
+    rating: 0,
+    reviewCount: 0,
+    sentiment: 'No ratings yet',
+    plays: 0,
+    session: '3–10 min',
+    released: '2026-12-26',
+    featuredHero: true,
+    featuredCarousel: true,
+    spotlight: true,
+    kicker: 'Itch.io Pick',
+    tagline: 'Play Treeline Downhill by LCH GAMES directly in your browser on itch.io with no downloads.',
+    description:
+      'Downhill racing game by LCH GAMES hosted on itch.io. Launch Treeline Downhill straight in your web browser for free — carve down the trail and chase clean runs.',
+    controls: 'Keyboard / Mouse — see itch.io page controls',
+    tags: ['Downhill', 'Racing', 'Itch.io', 'Free'],
+    seoKeywords: ['Treeline Downhill', 'LCH GAMES Treeline Downhill', 'treeline downhill itch.io', 'downhill browser game'],
+    playUrl: 'https://lch-games.itch.io/treeline-downhill',
+    coverImage: '/screens/treeline-downhill.webp',
+    art: { id: 'treeline-downhill', theme: 'cozy', colors: ['#1b3a2f', '#2d6a4f', '#1e293b'], accent: '#c4f041' },
+  },
+  {
     id: 'sand-sim-racing',
     title: 'Sand Sim Racing',
     creator: 'thomasma-labs.com',
