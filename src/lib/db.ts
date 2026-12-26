@@ -1,4 +1,5 @@
 import fs from 'fs/promises';
+import os from 'os';
 import path from 'path';
 import { MongoClient, type Collection } from 'mongodb';
 import { GAMES as SEED_GAMES, type GameEntry } from '@/data/games';
@@ -11,12 +12,15 @@ export interface StoredGameDocument extends GameEntry {
   isUserSubmitted?: boolean;
 }
 
-const LOCAL_DB_DIR = path.join(process.cwd(), 'data', 'db');
+const LOCAL_DB_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'browsergamestore', 'db')
+  : path.join(process.cwd(), 'data', 'db');
 const LOCAL_DB_FILE = path.join(LOCAL_DB_DIR, 'games.json');
 
 const globalForDb = globalThis as typeof globalThis & {
   __bgsMongoClientPromise?: Promise<MongoClient>;
   __bgsMongoSeeded?: boolean;
+  __bgsMemoryGames?: StoredGameDocument[];
 };
 
 export function getDbMode(): 'mongodb' | 'local-nosql' {
@@ -65,26 +69,41 @@ async function getMongoCollection(): Promise<Collection<StoredGameDocument>> {
   return col;
 }
 
-// ==================== LOCAL JSON NOSQL DOCUMENT STORE ====================
+// ==================== LOCAL JSON NOSQL DOCUMENT STORE (WITH SAFE FALLBACK) ====================
 async function readLocalDb(): Promise<StoredGameDocument[]> {
-  await fs.mkdir(LOCAL_DB_DIR, { recursive: true });
   try {
+    await fs.mkdir(LOCAL_DB_DIR, { recursive: true });
     const raw = await fs.readFile(LOCAL_DB_FILE, 'utf8');
     const parsed = JSON.parse(raw) as StoredGameDocument[];
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      globalForDb.__bgsMemoryGames = parsed;
+      return parsed;
+    }
   } catch {
-    // Seed on first run
+    // File does not exist yet or filesystem is read-only — fall through to seed/memory
   }
+
+  if (globalForDb.__bgsMemoryGames && globalForDb.__bgsMemoryGames.length > 0) {
+    return globalForDb.__bgsMemoryGames;
+  }
+
   const seeded = SEED_GAMES.map(toSeedDoc);
+  globalForDb.__bgsMemoryGames = seeded;
   await writeLocalDb(seeded);
   return seeded;
 }
 
 async function writeLocalDb(docs: StoredGameDocument[]): Promise<void> {
-  await fs.mkdir(LOCAL_DB_DIR, { recursive: true });
-  const tmpFile = `${LOCAL_DB_FILE}.${Date.now()}.tmp`;
-  await fs.writeFile(tmpFile, JSON.stringify(docs, null, 2), 'utf8');
-  await fs.rename(tmpFile, LOCAL_DB_FILE);
+  globalForDb.__bgsMemoryGames = docs;
+  try {
+    await fs.mkdir(LOCAL_DB_DIR, { recursive: true });
+    const tmpFile = `${LOCAL_DB_FILE}.${Date.now()}.tmp`;
+    await fs.writeFile(tmpFile, JSON.stringify(docs, null, 2), 'utf8');
+    await fs.rename(tmpFile, LOCAL_DB_FILE);
+  } catch (err) {
+    // Never crash SSR/API on read-only serverless filesystems; keep in-memory state
+    console.warn('Local DB write skipped (filesystem unavailable):', err instanceof Error ? err.message : err);
+  }
 }
 
 // ==================== PUBLIC DATABASE OPERATIONS ====================

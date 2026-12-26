@@ -1,10 +1,13 @@
 import crypto from 'crypto';
 import fs from 'fs/promises';
+import os from 'os';
 import path from 'path';
 import { put } from '@vercel/blob';
 import { MAX_IMAGE_BYTES } from '@/lib/validation';
 
-export const UPLOADS_DIR = path.join(process.cwd(), 'data', 'uploads');
+export const UPLOADS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'browsergamestore', 'uploads')
+  : path.join(process.cwd(), 'data', 'uploads');
 
 export function getStorageMode(): 'vercel-blob' | 'local-disk' {
   return process.env.BLOB_READ_WRITE_TOKEN ? 'vercel-blob' : 'local-disk';
