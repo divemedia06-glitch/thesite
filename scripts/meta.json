@@ -1,0 +1,107 @@
+[
+  {
+    "id": "sandwake",
+    "url": "https://sandwake.apps.grok.bot/",
+    "status": 200,
+    "title": "ARRAKEEN",
+    "description": "Ride a giant sand worm across open dunes. Eat spice to grow, drift and surge, and make rivals break on your flank."
+  },
+  {
+    "id": "krillion",
+    "url": "https://krillion.io/",
+    "status": 200,
+    "title": "Krillion · the daily dive",
+    "description": "Seven prompts a day, same for everyone. Rare answers sink you deeper. Obvious ones barely count. One in a krillion."
+  },
+  {
+    "id": "overtime-brawl",
+    "url": "https://overtime-brawl.vercel.app/",
+    "status": 200,
+    "title": "Overtime Brawl",
+    "description": ""
+  },
+  {
+    "id": "1300rally",
+    "url": "https://1300rally.xyz/",
+    "status": 200,
+    "title": "1300Rally",
+    "description": "Drive a classic Dacia 1300 on handcrafted Romanian rally stages. Run a time trial or a full rally in your browser."
+  },
+  {
+    "id": "yum-cha-rumble",
+    "url": "https://arcade.goldy.xyz/games/yum-cha-rumble/",
+    "status": 200,
+    "title": "Yum Cha Rumble",
+    "description": "Battle on a spinning tabletop, dodge a giant cleaver and survive the chopsticks. Nine dishes, three arenas. Play solo or challenge a friend online from your phone or computer."
+  },
+  {
+    "id": "reef",
+    "url": "https://reef.onyro.com/",
+    "status": 200,
+    "title": "Organic world",
+    "description": ""
+  },
+  {
+    "id": "medieval-knight-pov",
+    "url": "https://skillbay.dev/demos/medieval-knight-pov-battle/",
+    "status": 200,
+    "title": "Through the Slits: a Medieval Battle in First Person, Real-Time three.js",
+    "description": "Seventy-two seconds inside a knight"
+  },
+  {
+    "id": "jalur",
+    "url": "https://jalur.sonnylab.com/",
+    "status": 200,
+    "title": "Jalur",
+    "description": "A Pacu Jalur boat race in your browser. Tap every stroke, take the lead, and he dances."
+  },
+  {
+    "id": "bodycam",
+    "url": "https://bodycam.chirostudio.xyz/",
+    "status": 200,
+    "title": "Sanatorium",
+    "description": ""
+  },
+  {
+    "id": "sakura-touge",
+    "url": "https://sakura-touge.pages.dev/?v=2",
+    "status": 200,
+    "title": "Sakura Touge",
+    "description": "Drift a cherry blossom mountain pass, a muddy forest trail and a neon city, alone or in online races. Seven cars, rain, snow and thunder. Nothing to install."
+  },
+  {
+    "id": "open-racer",
+    "url": "https://open-racer.com/sim",
+    "status": 200,
+    "title": "Open Racer · Portimão · GT3 Racing Simulator",
+    "description": "Drive a Porsche 992 GT3 R at Portimão in your browser. Practice any of the 15 turns, chase a ghost lap or join a live sprint."
+  },
+  {
+    "id": "motion-lab-3d",
+    "url": "https://motion-lab-3d.netlify.app/",
+    "status": 200,
+    "title": "Motion Lab",
+    "description": "Take Pip, Racer and Frog through a robot training hall. Sprint through a breakaway wall, balance on moving platforms and tackle the Gauntlet."
+  },
+  {
+    "id": "thinair",
+    "url": "https://thinair.hridya.tech/",
+    "status": 200,
+    "title": "Thin Air ? Alpine speedriding",
+    "description": "Race from the start hut to the frozen lake on skis and a speed wing. Play Thin Air in your browser with WebGPU."
+  },
+  {
+    "id": "dirty-horse",
+    "url": "https://dirty-horse.apps.grok.bot/",
+    "status": 200,
+    "title": "DIRTY HORSE",
+    "description": "Jump. Dump. BONK. Sunlit 3D tabletop chess-knight territory duel with 24 steeds, 5 chess bosses, and 100+ campaign levels in WebGL."
+  },
+  {
+    "id": "wreckchair",
+    "url": "https://wreckchair.vercel.app/",
+    "status": 200,
+    "title": "Wreckchair",
+    "description": ""
+  }
+]

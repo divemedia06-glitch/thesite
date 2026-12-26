@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browser Game Store — Curated Web Games, Played Instantly</title>
+  <meta name="description" content="Discover the best browser-made games from creators across the internet. No downloads, no installs — just click and play." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Global Top Header (Steam-inspired dark navy bar) -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner container">
+      <div class="header-left">
+        <a href="#store" class="brand" data-nav="store" aria-label="Browser Game Store Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#66c0f4" />
+                  <stop offset="1" stop-color="#1a9fff" />
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="32" height="32" rx="9" fill="url(#brandGrad)" />
+              <path d="M12.5 14.5h11a4 4 0 0 1 3.7 5.5l-1.1 2.7a2.5 2.5 0 0 1-4.1.8l-1.6-1.5h-4.8l-1.6 1.5a2.5 2.5 0 0 1-4.1-.8l-1.1-2.7a4 4 0 0 1 3.7-5.5Z" fill="#0e141b" />
+              <rect x="11.5" y="17.2" width="4" height="1.5" rx="0.75" fill="#66c0f4" />
+              <rect x="12.75" y="15.95" width="1.5" height="4" rx="0.75" fill="#66c0f4" />
+              <circle cx="23.2" cy="17.4" r="1.15" fill="#4ade80" />
+              <circle cx="25.2" cy="19.2" r="1.15" fill="#66c0f4" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">BROWSER GAME <span class="brand-accent">STORE</span></span>
+            <span class="brand-tagline">CURATED WEB GAMES</span>
+          </span>
+        </a>
+
+        <nav class="primary-nav" aria-label="Primary">
+          <button class="nav-link active" data-view="store">Store</button>
+          <button class="nav-link" data-view="discover">Discover</button>
+          <button class="nav-link" data-view="charts">Top Charts</button>
+          <button class="nav-link" data-view="collections">Collections</button>
+        </nav>
+      </div>
+
+      <div class="header-right">
+        <button class="header-icon-btn" id="openLibraryBtn" aria-label="Open Library and Wishlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span class="hide-sm">Library</span>
+          <span class="count-badge" id="wishlistCount">0</span>
+        </button>
+        <button class="btn btn-primary btn-sm" id="openSubmitBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add Game</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sub-Navigation / Search Strip (Steam + Epic hybrid) -->
+    <div class="subnav-bar">
+      <div class="container subnav-inner">
+        <div class="subnav-chips" role="tablist" aria-label="Quick store filters">
+          <button class="subnav-chip active" data-quick-genre="All">All Games</button>
+          <button class="subnav-chip" data-quick-genre="Action">Action</button>
+          <button class="subnav-chip" data-quick-genre="RPG">RPG</button>
+          <button class="subnav-chip" data-quick-genre="Strategy">Strategy</button>
+          <button class="subnav-chip" data-quick-genre="Puzzle">Puzzle</button>
+          <button class="subnav-chip" data-quick-genre="Racing">Racing</button>
+          <button class="subnav-chip" data-quick-genre="Arcade">Arcade</button>
+          <button class="subnav-chip" data-quick-genre="Multiplayer">Multiplayer</button>
+        </div>
+
+        <label class="search-box" aria-label="Search browser games">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="globalSearch" placeholder="Search games, tags, creators..." autocomplete="off" />
+          <kbd class="search-kbd">/</kbd>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <!-- ==================== VIEW: STORE (HOME) ==================== -->
+    <section class="store-view active" id="view-store">
+      <!-- Placeholder Notice Banner (dismissible) -->
+      <div class="container">
+        <div class="placeholder-banner" id="placeholderBanner">
+          <div class="placeholder-banner-text">
+            <span class="pill pill-info">Preview Catalog</span>
+            <span>Showing curated placeholder games for now. Click <strong>Add Game</strong> to test adding real browser games from the web or edit <code>data/games.js</code>.</span>
+          </div>
+          <button class="banner-close" id="closeBannerBtn" aria-label="Dismiss notice">✕</button>
+        </div>
+      </div>
+
+      <!-- 1. EPIC-INSPIRED HERO SPOTLIGHT -->
+      <section class="hero-section container" aria-label="Spotlight Games">
+        <div class="hero-layout">
+          <div class="hero-stage" id="heroStage">
+            <div class="hero-media" id="heroMedia"></div>
+            <div class="hero-scrim"></div>
+            <div class="hero-content" id="heroContent">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <aside class="hero-rail" id="heroRail" aria-label="Choose spotlight game">
+            <!-- Populated by JS -->
+          </aside>
+        </div>
+      </section>
+
+      <!-- 2. STEAM-INSPIRED FEATURED & RECOMMENDED -->
+      <section class="section container" aria-labelledby="featuredHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="featuredHeading" class="section-title">Featured &amp; Recommended</h2>
+            <p class="section-subtitle">Handpicked browser hits with instant zero-install launch</p>
+          </div>
+          <div class="carousel-controls">
+            <button class="icon-circle-btn" id="featuredPrevBtn" aria-label="Previous featured game">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <button class="icon-circle-btn" id="featuredNextBtn" aria-label="Next featured game">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="steam-featured-card" id="steamFeaturedCard">
+          <!-- Populated by JS -->
+        </div>
+        <div class="carousel-dots" id="featuredDots" aria-label="Featured game selector"></div>
+      </section>
+
+      <!-- 3. GOOGLE PLAY-INSPIRED TOP CHARTS STRIP -->
+      <section class="section container" aria-labelledby="chartsStripHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="chartsStripHeading" class="section-title">Top Charts</h2>
+            <p class="section-subtitle">Most played and highest rated right now</p>
+          </div>
+          <button class="link-btn" data-go-view="charts">See all charts →</button>
+        </div>
+
+        <div class="play-charts-grid" id="playChartsStrip">
+          <!-- 3 columns: Top Free, Trending Now, Staff Picks -->
+        </div>
+      </section>
+
+      <!-- 4. EPIC-INSPIRED EDITORIAL SPOTLIGHTS (2-up large cards) -->
+      <section class="section container" aria-labelledby="spotlightHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="spotlightHeading" class="section-title">Curator Spotlights</h2>
+            <p class="section-subtitle">Standout indie creations worth bookmarking</p>
+          </div>
+        </div>
+
+        <div class="editorial-grid" id="editorialGrid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- 5. STEAM-INSPIRED TABBED LIST + HOVER PREVIEW -->
+      <section class="section container" aria-labelledby="browseTabsHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="browseTabsHeading" class="section-title">Browse the Catalog</h2>
+            <p class="section-subtitle">Hover any game to preview screenshots, ratings, and controls</p>
+          </div>
+          <button class="link-btn" data-go-view="discover">Open full catalog →</button>
+        </div>
+
+        <div class="steam-tabs" role="tablist" aria-label="Catalog categories">
+          <button class="steam-tab active" data-tab="trending" role="tab" aria-selected="true">Popular &amp; Trending</button>
+          <button class="steam-tab" data-tab="topRated" role="tab" aria-selected="false">Top Rated</button>
+          <button class="steam-tab" data-tab="newReleases" role="tab" aria-selected="false">New Releases</button>
+          <button class="steam-tab" data-tab="quickPlay" role="tab" aria-selected="false">Quick 5-Min Play</button>
+          <button class="steam-tab" data-tab="multiplayer" role="tab" aria-selected="false">Multiplayer</button>
+        </div>
+
+        <div class="steam-list-layout">
+          <div class="steam-game-list" id="steamGameList">
+            <!-- Populated by JS -->
+          </div>
+          <aside class="steam-preview-panel" id="steamPreviewPanel" aria-label="Selected game preview">
+            <!-- Populated by JS -->
+          </aside>
+        </div>
+      </section>
+
+      <!-- 6. COLLECTIONS / BROWSE BY CATEGORY -->
+      <section class="section container" aria-labelledby="categoriesHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="categoriesHeading" class="section-title">Browse by Genre</h2>
+            <p class="section-subtitle">Jump straight into your favorite style of browser game</p>
+          </div>
+        </div>
+
+        <div class="category-tiles" id="categoryTiles">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW: DISCOVER (FULL CATALOG) ==================== -->
+    <section class="store-view" id="view-discover">
+      <div class="container section">
+        <div class="discover-header">
+          <div>
+            <h1 class="page-title">Discover Games</h1>
+            <p class="section-subtitle">Filter by genre, tech, or session length — all playable right in your browser.</p>
+          </div>
+          <div class="discover-meta">
+            <span id="discoverCount" class="count-text">0 games</span>
+            <select id="sortSelect" class="sort-select" aria-label="Sort games">
+              <option value="trending">Sort: Trending</option>
+              <option value="rating">Sort: Highest Rated</option>
+              <option value="plays">Sort: Most Played</option>
+              <option value="newest">Sort: Newest Added</option>
+              <option value="title">Sort: Title (A–Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group" id="genreFilterPills" aria-label="Filter by genre"></div>
+          <div class="filter-group filter-group-tech" id="techFilterPills" aria-label="Filter by technology"></div>
+        </div>
+
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: TOP CHARTS ==================== -->
+    <section class="store-view" id="view-charts">
+      <div class="container section">
+        <div class="discover-header">
+          <div>
+            <h1 class="page-title">Top Charts</h1>
+            <p class="section-subtitle">Live leaderboard placeholders inspired by Google Play &amp; Steam charts.</p>
+          </div>
+        </div>
+        <div class="play-charts-grid charts-full" id="fullChartsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: COLLECTIONS ==================== -->
+    <section class="store-view" id="view-collections">
+      <div class="container section">
+        <div class="discover-header">
+          <div>
+            <h1 class="page-title">Curated Collections</h1>
+            <p class="section-subtitle">Hand-assembled playlists for every mood, break length, and friend group.</p>
+          </div>
+        </div>
+        <div class="collections-stack" id="collectionsStack"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="brand-name">BROWSER GAME <span class="brand-accent">STORE</span></div>
+        <p class="footer-desc">
+          A curated storefront celebrating the best HTML5, WebGL, and WebAssembly games built by independent creators across the internet. Zero downloads — just click and play.
+        </p>
+        <p class="footer-note">Prototype build with placeholder catalog entries. Replace or extend games in <code>data/games.js</code>.</p>
+      </div>
+
+      <div class="footer-cols">
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><button class="footer-link" data-go-view="store">Storefront</button></li>
+            <li><button class="footer-link" data-go-view="discover">All Games</button></li>
+            <li><button class="footer-link" data-go-view="charts">Top Charts</button></li>
+            <li><button class="footer-link" data-go-view="collections">Collections</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Genres</h4>
+          <ul>
+            <li><button class="footer-link" data-footer-genre="Action">Action &amp; Arcade</button></li>
+            <li><button class="footer-link" data-footer-genre="RPG">RPG &amp; Adventure</button></li>
+            <li><button class="footer-link" data-footer-genre="Strategy">Strategy &amp; Deckbuilders</button></li>
+            <li><button class="footer-link" data-footer-genre="Puzzle">Puzzle &amp; Cozy</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Curator</h4>
+          <ul>
+            <li><button class="footer-link" id="footerAddGameBtn">Add a Game</button></li>
+            <li><button class="footer-link" id="footerLibraryBtn">Saved Library</button></li>
+            <li><span class="footer-static">No Account Needed</span></li>
+            <li><span class="footer-static">100% Free to Browse</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <span>© 2026 Browser Game Store — Placeholder Preview Build</span>
+        <span id="footerStats">12 placeholder games · HTML5 / WebGL / WASM</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: GAME DETAIL ==================== -->
+  <div class="modal-backdrop" id="gameModal" hidden aria-modal="true" role="dialog" aria-labelledby="modalGameTitle">
+    <div class="modal-dialog game-modal-dialog">
+      <button class="modal-close" id="closeGameModal" aria-label="Close game details">✕</button>
+      <div id="gameModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PLAY LAUNCHER ==================== -->
+  <div class="modal-backdrop" id="playerModal" hidden aria-modal="true" role="dialog" aria-labelledby="playerGameTitle">
+    <div class="modal-dialog player-modal-dialog">
+      <div class="player-topbar">
+        <div class="player-title-wrap">
+          <span class="pill pill-live">Live Placeholder</span>
+          <h3 id="playerGameTitle">Game Title</h3>
+        </div>
+        <div class="player-actions">
+          <button class="btn btn-ghost btn-sm" id="playerFullscreenBtn" title="Toggle fullscreen">Fullscreen</button>
+          <button class="btn btn-secondary btn-sm" id="closePlayerBtn">Close Game</button>
+        </div>
+      </div>
+      <div class="player-stage" id="playerStage">
+        <canvas id="placeholderCanvas" width="960" height="540"></canvas>
+        <div class="player-hud">
+          <span id="playerScore">Score: 0</span>
+          <span id="playerHint">Click/Tap orbs or use Arrow Keys / WASD · Placeholder preview until real game URL is linked</span>
+        </div>
+      </div>
+      <div class="player-footer" id="playerFooter"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / CURATE GAME ==================== -->
+  <div class="modal-backdrop" id="submitModal" hidden aria-modal="true" role="dialog" aria-labelledby="submitModalTitle">
+    <div class="modal-dialog submit-modal-dialog">
+      <button class="modal-close" id="closeSubmitModal" aria-label="Close add game modal">✕</button>
+      <div class="submit-header">
+        <span class="pill pill-info">Curator Tool</span>
+        <h2 id="submitModalTitle">Add a Browser Game</h2>
+        <p class="section-subtitle">Paste any game you find on the internet to preview it in the store instantly (saved locally in your browser).</p>
+      </div>
+      <form id="submitGameForm" class="submit-form">
+        <div class="form-row">
+          <label>
+            <span>Game Title *</span>
+            <input type="text" name="title" required placeholder="e.g. GeoGuessr Lite" />
+          </label>
+          <label>
+            <span>Creator / Studio *</span>
+            <input type="text" name="creator" required placeholder="e.g. Indie Dev" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            <span>Genre *</span>
+            <select name="genre" required>
+              <option value="Action">Action</option>
+              <option value="RPG">RPG</option>
+              <option value="Strategy">Strategy</option>
+              <option value="Puzzle">Puzzle</option>
+              <option value="Racing">Racing</option>
+              <option value="Arcade">Arcade</option>
+              <option value="Adventure">Adventure</option>
+              <option value="Simulation">Simulation</option>
+            </select>
+          </label>
+          <label>
+            <span>Tech / Engine</span>
+            <select name="tech">
+              <option value="HTML5">HTML5</option>
+              <option value="WebGL">WebGL</option>
+              <option value="WebAssembly">WebAssembly</option>
+              <option value="Godot Web">Godot Web</option>
+              <option value="Unity WebGL">Unity WebGL</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          <span>Playable URL (where it's hosted)</span>
+          <input type="url" name="playUrl" placeholder="https://example.com/my-browser-game" />
+        </label>
+        <label>
+          <span>Short Tagline *</span>
+          <input type="text" name="tagline" required maxlength="140" placeholder="One-line pitch shown on store cards..." />
+        </label>
+        <label>
+          <span>Description</span>
+          <textarea name="description" rows="3" placeholder="What makes this game worth playing? Controls, highlights, session length..."></textarea>
+        </label>
+        <div class="form-row">
+          <label>
+            <span>Tags (comma-separated)</span>
+            <input type="text" name="tags" placeholder="Roguelike, Fast-Paced, Free" />
+          </label>
+          <label>
+            <span>Session Length</span>
+            <input type="text" name="session" placeholder="e.g. 5–10 min" />
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="cancelSubmitBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add to Storefront</button>
+        </div>
+      </form>
+      <div class="submit-json-preview" id="submitJsonPreview" hidden></div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER: LIBRARY / WISHLIST ==================== -->
+  <div class="drawer-backdrop" id="libraryDrawer" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="libraryDrawerTitle">
+      <div class="drawer-header">
+        <div>
+          <h2 id="libraryDrawerTitle">Your Library</h2>
+          <p class="section-subtitle">Saved games &amp; recently played (stored locally)</p>
+        </div>
+        <button class="icon-circle-btn" id="closeLibraryBtn" aria-label="Close library drawer">✕</button>
+      </div>
+      <div class="drawer-tabs">
+        <button class="drawer-tab active" data-drawer-tab="saved">Saved (<span id="savedTabCount">0</span>)</button>
+        <button class="drawer-tab" data-drawer-tab="recent">Recently Played (<span id="recentTabCount">0</span>)</button>
+      </div>
+      <div class="drawer-body" id="libraryDrawerBody"></div>
+    </aside>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="js/art.js"></script>
+  <script src="data/games.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1381 @@
+/* ==========================================================================
+   BROWSER GAME STORE — Authentic Steam Storefront Visual System
+   Grounded in Steam's architectural dark-slate palette, sharp 2px capsules,
+   iconic blue sub-nav ribbon, left gutter rail, and green Play badges.
+   ========================================================================== */
+
+:root {
+  /* Core Steam palette */
+  --steam-header: #171d25;
+  --steam-bg: #1b2838;
+  --steam-bg-deep: #0f1922;
+  --steam-well: #16202d;
+  --steam-row: rgba(0, 0, 0, 0.24);
+  --steam-row-hover: #97b5cc;
+  --steam-panel: #97b5cc;
+  --steam-blue: #66c0f4;
+  --steam-blue-dark: #2a475e;
+  --steam-search: #316282;
+  --steam-green-bg: #4c6b22;
+  --steam-green-text: #beee11;
+  --steam-green-btn: #5c7e10;
+  --steam-green-btn-hover: #75b022;
+  --steam-text: #c6d4df;
+  --steam-text-bright: #ffffff;
+  --steam-text-muted: #8f98a0;
+  --steam-border: rgba(255, 255, 255, 0.08);
+
+  /* Typography (Steam Motiva Sans equivalent) */
+  --font-display: 'Barlow', 'Segoe UI', Arial, sans-serif;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
+
+  /* Crisp architectural geometry */
+  --r-none: 0px;
+  --r-xs: 2px;
+  --r-sm: 3px;
+
+  --page-max: 1180px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--steam-text);
+  background-color: var(--steam-bg);
+  background-image:
+    radial-gradient(ellipse 90% 520px at 50% 0px, rgba(42, 71, 94, 0.65) 0%, rgba(27, 40, 56, 0) 72%),
+    linear-gradient(180deg, #1b2838 0%, #172330 60%, #111b27 100%);
+  background-repeat: no-repeat;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, svg {
+  display: block;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--steam-blue);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: rgba(102, 192, 244, 0.14);
+  color: var(--steam-blue);
+  padding: 1px 5px;
+  border-radius: var(--r-xs);
+}
+
+.page-wrap {
+  width: min(100% - 32px, var(--page-max));
+  margin-inline: auto;
+}
+
+/* ==================== GLOBAL HEADER (#171d25) ==================== */
+.global-header {
+  background: var(--steam-header);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.45);
+}
+
+.global-header-inner {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.global-left {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+}
+
+.steam-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  flex-shrink: 0;
+}
+
+.steam-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c6d4df 0%, #66c0f4 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #171d25;
+}
+
+.steam-brand-mark svg {
+  width: 20px;
+  height: 20px;
+}
+
+.steam-brand-word {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #dcdedf;
+  line-height: 1;
+}
+
+.global-nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.global-nav-btn {
+  position: relative;
+  padding: 6px 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #b8b6b4;
+  transition: color 0.14s ease;
+}
+
+.global-nav-btn:hover {
+  color: #ffffff;
+}
+
+.global-nav-btn.active {
+  color: var(--steam-blue);
+}
+
+.global-nav-btn.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 3px;
+  background: var(--steam-blue);
+}
+
+.global-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.action-install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e5e4dc;
+  background: var(--steam-green-btn);
+  border-radius: var(--r-xs);
+  transition: background 0.14s ease;
+}
+
+.action-install-btn:hover {
+  background: var(--steam-green-btn-hover);
+  color: #fff;
+}
+
+.action-library-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #c6d4df;
+  background: rgba(103, 193, 245, 0.14);
+  border-radius: var(--r-xs);
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.action-library-btn:hover {
+  background: rgba(103, 193, 245, 0.25);
+  color: #fff;
+}
+
+.lib-count {
+  color: var(--steam-blue);
+  font-weight: 700;
+}
+
+/* ==================== CLASSIC STEAM BLUE SUB-NAV RIBBON ==================== */
+.store-ribbon-wrap {
+  padding-top: 22px;
+  margin-bottom: 18px;
+}
+
+.store-ribbon {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 6px 0 4px;
+  background: linear-gradient(90deg, rgba(62, 103, 150, 0.92) 11%, rgba(58, 120, 177, 0.84) 52%, rgba(15, 33, 110, 0.92) 100%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  border-radius: var(--r-xs);
+}
+
+.ribbon-links {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ribbon-links::-webkit-scrollbar {
+  display: none;
+}
+
+.ribbon-btn {
+  height: 100%;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e5e5e5;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.ribbon-btn:hover,
+.ribbon-btn.active {
+  color: #ffffff;
+  background: linear-gradient(180deg, rgba(33, 162, 255, 0.28) 0%, rgba(33, 162, 255, 0.12) 100%);
+}
+
+.steam-search {
+  display: flex;
+  align-items: center;
+  width: 220px;
+  height: 27px;
+  background: var(--steam-search);
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: var(--r-sm);
+  padding: 0 4px 0 9px;
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.steam-search:focus-within {
+  background: #3d759b;
+  border-color: var(--steam-blue);
+}
+
+.steam-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 12.5px;
+  color: #ffffff;
+}
+
+.steam-search input::placeholder {
+  color: #a9cbe0;
+  font-style: italic;
+}
+
+.steam-search-icon {
+  width: 22px;
+  height: 22px;
+  background: #55a4d5;
+  color: #0e1c29;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.steam-search-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* ==================== STOREFRONT SHELL (WITH STEAM LEFT GUTTER) ==================== */
+.store-shell {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+  padding-bottom: 48px;
+}
+
+.gutter-rail {
+  position: sticky;
+  top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 6px;
+}
+
+.gutter-group h3 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #536f86;
+}
+
+.gutter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gutter-link {
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #66c0f4;
+  padding: 2px 0;
+  transition: color 0.12s ease;
+}
+
+.gutter-link:hover {
+  color: #ffffff;
+}
+
+.gutter-link.active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.gutter-meta {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  padding-top: 14px;
+  font-size: 12px;
+  color: var(--steam-text-muted);
+  line-height: 1.5;
+}
+
+.store-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+/* ==================== SECTION HEADERS (STEAM STYLE) ==================== */
+.steam-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 11px;
+}
+
+.steam-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+}
+
+.steam-more-btn {
+  padding: 4px 11px;
+  font-size: 12px;
+  color: #ffffff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--r-xs);
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.steam-more-btn:hover {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ==================== 1. FEATURED & RECOMMENDED (SIGNATURE STEAM CAROUSEL) ==================== */
+.featured-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 616px) minmax(260px, 1fr);
+  background: #0f1922;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.55);
+  min-height: 353px;
+}
+
+.featured-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 108px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  z-index: 5;
+  transition: background 0.14s ease;
+}
+
+.featured-arrow svg {
+  width: 28px;
+  height: 28px;
+}
+
+.featured-arrow.prev {
+  left: -46px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0));
+}
+
+.featured-arrow.next {
+  right: -46px;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0));
+}
+
+.featured-arrow:hover {
+  background: rgba(102, 192, 244, 0.2);
+}
+
+.featured-media {
+  position: relative;
+  background: #091017;
+  cursor: pointer;
+  overflow: hidden;
+  min-height: 353px;
+}
+
+.featured-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.featured-info {
+  padding: 18px 18px 14px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(circle at top right, rgba(62, 103, 150, 0.22), transparent 60%),
+    linear-gradient(180deg, #162330 0%, #0d161f 100%);
+}
+
+.featured-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.featured-host {
+  font-size: 12px;
+  color: var(--steam-blue);
+  margin-bottom: 12px;
+}
+
+.featured-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c6d4df;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.featured-status {
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.featured-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.steam-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: 11px;
+  color: #c6d4df;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: var(--r-xs);
+}
+
+.featured-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  margin-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.steam-price-block {
+  display: inline-flex;
+  align-items: center;
+  background: #344654;
+  border-radius: var(--r-xs);
+  overflow: hidden;
+}
+
+.steam-price-badge {
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--steam-green-text);
+  background: var(--steam-green-bg);
+}
+
+.steam-price-label {
+  padding: 5px 9px;
+  font-size: 11.5px;
+  color: #d6e4ee;
+}
+
+.featured-cta-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-steam-play {
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #d2efa9;
+  background: linear-gradient(90deg, #75b022 5%, #588a1b 95%);
+  border-radius: var(--r-xs);
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+  transition: filter 0.14s ease, color 0.14s ease;
+}
+
+.btn-steam-play:hover {
+  filter: brightness(1.12);
+  color: #ffffff;
+}
+
+.btn-steam-secondary {
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #66c0f4;
+  background: rgba(103, 193, 245, 0.16);
+  border-radius: var(--r-xs);
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.btn-steam-secondary:hover {
+  background: rgba(103, 193, 245, 0.32);
+  color: #ffffff;
+}
+
+.carousel-thumbs {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.carousel-thumb-dot {
+  width: 15px;
+  height: 9px;
+  border-radius: 2px;
+  background: rgba(143, 185, 224, 0.25);
+  transition: background 0.15s ease;
+}
+
+.carousel-thumb-dot:hover {
+  background: rgba(143, 185, 224, 0.5);
+}
+
+.carousel-thumb-dot.active {
+  background: rgba(143, 185, 224, 0.85);
+}
+
+/* ==================== 2. SPOTLIGHT CAPSULE DECK (3-UP) ==================== */
+.capsule-deck {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.capsule-card {
+  background: #0d161f;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.capsule-card:hover {
+  box-shadow: 0 0 0 1px rgba(102, 192, 244, 0.55), 0 8px 20px rgba(0, 0, 0, 0.5);
+  transform: translateY(-1px);
+}
+
+.capsule-media {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0a1016;
+}
+
+.capsule-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.capsule-foot {
+  padding: 10px 12px 12px;
+  background: linear-gradient(180deg, #1b3850 0%, #152b3d 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.capsule-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.capsule-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #acdbf5;
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.capsule-foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.capsule-meta {
+  font-size: 11.5px;
+  color: #c6d4df;
+}
+
+/* ==================== 3. BROWSE BY CATEGORY (STEAM TILES) ==================== */
+.steam-categories {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.steam-cat-tile {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 14px;
+  background: #0f1922;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.steam-cat-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(1.1) contrast(1.05);
+  transition: transform 0.25s ease;
+}
+
+.steam-cat-tile:hover img {
+  transform: scale(1.05);
+}
+
+.steam-cat-tint {
+  position: absolute;
+  inset: 0;
+  opacity: 0.72;
+}
+
+.steam-cat-label {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+/* ==================== 4. SIGNATURE STEAM TABBED LIST + PREVIEW PANEL ==================== */
+.steam-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 0;
+  overflow-x: auto;
+}
+
+.steam-tab-btn {
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #4f94bc;
+  border-top-left-radius: 3px;
+  border-top-right-radius: 3px;
+  white-space: nowrap;
+  transition: color 0.12s ease, background 0.12s ease;
+}
+
+.steam-tab-btn:hover {
+  color: #ffffff;
+}
+
+.steam-tab-btn.active {
+  color: #ffffff;
+  background: #2a475e;
+  font-weight: 600;
+}
+
+.steam-list-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 308px;
+  background: #2a475e;
+  padding: 8px;
+  gap: 8px;
+  align-items: start;
+}
+
+.steam-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.steam-item-row {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding-right: 14px;
+  background: rgba(0, 0, 0, 0.22);
+  height: 69px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background 0.1s ease;
+}
+
+.steam-item-row:hover,
+.steam-item-row.active {
+  background: linear-gradient(90deg, #c6e6f5 5%, #95bcd9 95%);
+}
+
+.steam-row-cap {
+  width: 184px;
+  height: 69px;
+  overflow: hidden;
+  background: #0d151e;
+}
+
+.steam-row-cap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.steam-row-body {
+  min-width: 0;
+}
+
+.steam-row-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: #c7d5e0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.steam-row-tags {
+  font-size: 11.5px;
+  color: #6b7d8b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.steam-item-row.active .steam-row-name,
+.steam-item-row:hover .steam-row-name {
+  color: #10161b;
+}
+
+.steam-item-row.active .steam-row-tags,
+.steam-item-row:hover .steam-row-tags {
+  color: #384959;
+}
+
+.steam-row-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 12px;
+  color: #c6d4df;
+}
+
+.steam-item-row.active .steam-row-price,
+.steam-item-row:hover .steam-row-price {
+  color: #10161b;
+}
+
+/* Right preview panel (authentic light steel Steam hover card) */
+.steam-hover-panel {
+  background: linear-gradient(180deg, #c6e6f5 0%, #95bcd9 100%);
+  color: #263645;
+  padding: 16px;
+  position: sticky;
+  top: 16px;
+}
+
+.hover-panel-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  color: #10161b;
+  line-height: 1.15;
+}
+
+.hover-review-box {
+  background: rgba(38, 54, 69, 0.65);
+  color: #c6d4df;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  border-radius: var(--r-xs);
+  margin-bottom: 10px;
+}
+
+.hover-review-box strong {
+  color: #66c0f4;
+  display: block;
+}
+
+.hover-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-bottom: 10px;
+}
+
+.hover-tag-chip {
+  padding: 2px 6px;
+  font-size: 11px;
+  color: #f0f5fa;
+  background: rgba(38, 54, 69, 0.6);
+  border-radius: var(--r-xs);
+}
+
+.hover-shot {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.hover-desc {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #1b2838;
+}
+
+.hover-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* ==================== DISCOVER / CHARTS / COLLECTIONS ==================== */
+.discover-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.page-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.page-sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--steam-text-muted);
+}
+
+.steam-select {
+  background: #101822;
+  color: #c6d4df;
+  border: 1px solid rgba(102, 192, 244, 0.25);
+  border-radius: var(--r-xs);
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+
+.filter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--steam-border);
+}
+
+.filter-chip {
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #c6d4df;
+  background: #233749;
+  border-radius: var(--r-xs);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.filter-chip:hover {
+  background: #304b63;
+  color: #fff;
+}
+
+.filter-chip.active {
+  background: var(--steam-blue);
+  color: #0f1922;
+  font-weight: 600;
+}
+
+.discover-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.chart-panel {
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--steam-border);
+  padding: 14px;
+}
+
+.chart-panel h3 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: #ffffff;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--steam-border);
+}
+
+.chart-row {
+  display: grid;
+  grid-template-columns: 22px 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.chart-row:hover {
+  background: rgba(102, 192, 244, 0.12);
+}
+
+.chart-rank {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--steam-text-muted);
+  text-align: center;
+}
+
+.chart-thumb {
+  width: 72px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.chart-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chart-sub {
+  font-size: 11px;
+  color: var(--steam-text-muted);
+}
+
+/* ==================== MODALS & DRAWER ==================== */
+.overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.steam-modal {
+  position: relative;
+  width: min(100%, 860px);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #1b2838 0%, #101922 100%);
+  border: 1px solid #3c5d75;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.modal-x {
+  position: sticky;
+  float: right;
+  top: 10px;
+  right: 10px;
+  margin: 10px 10px -42px 0;
+  z-index: 10;
+  width: 30px;
+  height: 30px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-x:hover {
+  background: var(--steam-blue);
+  color: #0e141b;
+}
+
+.detail-banner {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  min-height: 220px;
+  overflow: hidden;
+  background: #091017;
+}
+
+.detail-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.detail-body {
+  padding: 20px 24px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) 260px;
+  gap: 24px;
+}
+
+.detail-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.detail-well {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 14px;
+  border: 1px solid var(--steam-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.detail-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.detail-kv span:first-child {
+  color: var(--steam-text-muted);
+}
+
+/* Form modal */
+.form-modal {
+  width: min(100%, 580px);
+  padding: 24px;
+}
+
+.steam-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.form-2col {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.steam-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #b8c7d4;
+}
+
+.steam-form input,
+.steam-form select,
+.steam-form textarea {
+  background: #0f1922;
+  border: 1px solid #2e485c;
+  border-radius: var(--r-xs);
+  padding: 8px 10px;
+  color: #fff;
+}
+
+/* Library Drawer */
+.drawer-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.drawer-box {
+  width: min(100%, 380px);
+  height: 100vh;
+  background: #171d25;
+  border-left: 1px solid #2d4356;
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--steam-border);
+}
+
+.drawer-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-bottom: 1px solid var(--steam-border);
+}
+
+.drawer-tab {
+  padding: 10px;
+  font-size: 12.5px;
+  color: var(--steam-text-muted);
+}
+
+.drawer-tab.active {
+  color: var(--steam-blue);
+  background: #1e2d3d;
+  font-weight: 600;
+}
+
+.drawer-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-item {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.24);
+}
+
+.drawer-item img {
+  width: 76px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* ==================== FOOTER ==================== */
+.steam-footer {
+  background: var(--steam-header);
+  border-top: 1px solid #263340;
+  padding: 28px 0 36px;
+  font-size: 12px;
+  color: var(--steam-text-muted);
+}
+
+.steam-footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.toast-stack {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.toast-item {
+  padding: 10px 14px;
+  background: #171d25;
+  border-left: 3px solid var(--steam-blue);
+  color: #ffffff;
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 1120px) {
+  .featured-arrow {
+    display: none;
+  }
+  .store-shell {
+    grid-template-columns: 1fr;
+  }
+  .gutter-rail {
+    display: none;
+  }
+}
+
+@media (max-width: 920px) {
+  .featured-stage,
+  .steam-list-wrap,
+  .detail-body {
+    grid-template-columns: 1fr;
+  }
+  .featured-media {
+    min-height: 260px;
+  }
+  .capsule-deck,
+  .discover-grid,
+  .charts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .steam-categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .global-nav,
+  .steam-search,
+  .hide-xs {
+    display: none;
+  }
+  .capsule-deck,
+  .discover-grid,
+  .charts-grid,
+  .form-2col {
+    grid-template-columns: 1fr;
+  }
+  .steam-item-row {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+  .steam-row-cap {
+    width: 120px;
+  }
+  .steam-row-price {
+    display: none;
+  }
+}
