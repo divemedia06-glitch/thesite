@@ -42,6 +42,7 @@ export default function SubmitGameForm() {
   // Submission state
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [duplicateGame, setDuplicateGame] = useState<{ id: string; title: string } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [created, setCreated] = useState<CreatedResult | null>(null);
 
@@ -80,6 +81,7 @@ export default function SubmitGameForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    setDuplicateGame(null);
     setFieldErrors({});
     setSubmitting(true);
 
@@ -111,6 +113,9 @@ export default function SubmitGameForm() {
       const data = await res.json();
       if (!res.ok) {
         setFormError(data.error || 'Could not publish game. Check the fields below.');
+        if (data.duplicate?.id) {
+          setDuplicateGame({ id: data.duplicate.id, title: data.duplicate.title });
+        }
         if (data.details) setFieldErrors(data.details);
         return;
       }
@@ -190,7 +195,17 @@ export default function SubmitGameForm() {
       <form className="submit-panel" onSubmit={handleSubmit}>
         {formError && (
           <div className="form-alert-error" role="alert">
-            {formError}
+            <div>{formError}</div>
+            {duplicateGame && (
+              <div style={{ marginTop: 8 }}>
+                <Link
+                  href={`/games/${duplicateGame.id}`}
+                  style={{ color: '#7f1d1d', textDecoration: 'underline', fontWeight: 700 }}
+                >
+                  View existing listing: {duplicateGame.title}
+                </Link>
+              </div>
+            )}
           </div>
         )}
 

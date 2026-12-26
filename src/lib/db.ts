@@ -118,6 +118,43 @@ function makeUniqueSlug(baseSlug: string, existingIds: Set<string>): string {
   return `${baseSlug}-${n}`;
 }
 
+export function normalizeGameUrl(raw: string): string {
+  try {
+    const u = new URL(raw.trim());
+    u.hash = '';
+    for (const k of [...u.searchParams.keys()]) {
+      if (/^utm_/i.test(k)) u.searchParams.delete(k);
+    }
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    const pathname = u.pathname.replace(/\/+$/, '');
+    const search = u.searchParams.toString();
+    return `${host}${pathname}${search ? `?${search}` : ''}`.toLowerCase();
+  } catch {
+    return raw.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
+  }
+}
+
+export function normalizeGameTitle(raw: string): string {
+  return raw.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+export async function findDuplicateGame(
+  title: string,
+  playUrl: string
+): Promise<StoredGameDocument | null> {
+  const all = await listGamesFromDb();
+  const targetUrl = normalizeGameUrl(playUrl);
+  const targetTitle = normalizeGameTitle(title);
+
+  return (
+    all.find(
+      (g) =>
+        (targetUrl && normalizeGameUrl(g.playUrl) === targetUrl) ||
+        (targetTitle && normalizeGameTitle(g.title) === targetTitle)
+    ) ?? null
+  );
+}
+
 function computeSentiment(avg: number): string {
   if (avg >= 4.7) return 'Overwhelmingly Positive';
   if (avg >= 4.2) return 'Very Positive';

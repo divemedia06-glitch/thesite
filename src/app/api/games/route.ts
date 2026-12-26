@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createGameInDb, getDbMode, listGamesFromDb } from '@/lib/db';
+import { createGameInDb, findDuplicateGame, getDbMode, listGamesFromDb } from '@/lib/db';
 import { createGameSchema } from '@/lib/validation';
 
 export const dynamic = 'force-dynamic';
@@ -35,6 +35,21 @@ export async function POST(req: NextRequest) {
           details: parsed.error.flatten().fieldErrors,
         },
         { status: 400 }
+      );
+    }
+
+    const existing = await findDuplicateGame(parsed.data.title, parsed.data.playUrl);
+    if (existing) {
+      return NextResponse.json(
+        {
+          error: `"${existing.title}" is already listed on Browser Game Store.`,
+          duplicate: {
+            id: existing.id,
+            title: existing.title,
+            playUrl: existing.playUrl,
+          },
+        },
+        { status: 409 }
       );
     }
 
