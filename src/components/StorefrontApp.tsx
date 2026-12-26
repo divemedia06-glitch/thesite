@@ -334,9 +334,43 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
               <span className="lib-count">{savedIds.length}</span>
             </button>
             <Link href="/submit" className="action-install-btn" style={{ textDecoration: 'none' }}>
-              <PixelPlus size={12} /> Add game
+              <PixelPlus size={12} /> <span className="hide-xs">Add game</span>
             </Link>
           </div>
+        </div>
+
+        {/* Mobile-only navigation pills & search bar */}
+        <div className="mobile-bar">
+          <div className="mobile-nav-strip" aria-label="Mobile navigation">
+            <button className={`mobile-nav-pill ${view === 'store' ? 'active' : ''}`} onClick={() => setView('store')}>
+              <PixelSparkle size={11} /> Store
+            </button>
+            <button className={`mobile-nav-pill ${view === 'discover' ? 'active' : ''}`} onClick={() => setView('discover')}>
+              Discover
+            </button>
+            <button className={`mobile-nav-pill ${view === 'charts' ? 'active' : ''}`} onClick={() => setView('charts')}>
+              <PixelTrophy size={11} /> Charts
+            </button>
+            <button className={`mobile-nav-pill ${view === 'collections' ? 'active' : ''}`} onClick={() => setView('collections')}>
+              Collections
+            </button>
+          </div>
+          <label className="mobile-search" aria-label="Search games">
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (view !== 'discover' && e.target.value.trim().length > 0) {
+                  setView('discover');
+                }
+              }}
+              placeholder="Search games..."
+            />
+            <span className="steam-search-icon" aria-hidden="true">
+              <PixelSearch size={14} />
+            </span>
+          </label>
         </div>
       </header>
 

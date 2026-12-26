@@ -1776,6 +1776,11 @@ code {
   }
 }
 
+/* ==================== MOBILE HEADER BAR (HIDDEN ON DESKTOP) ==================== */
+.mobile-bar {
+  display: none;
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1120px) {
   .store-shell { grid-template-columns: 1fr; }
@@ -1795,8 +1800,14 @@ code {
   .featured-info {
     border-left: none;
     border-top: 2px solid var(--ink);
+    padding: 18px;
   }
-  .featured-media { min-height: 260px; }
+  .featured-media {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+  /* Hide duplicate sticky hover inspector on touch screens */
+  .steam-hover-panel { display: none; }
   .capsule-deck,
   .discover-grid,
   .charts-grid,
@@ -1809,15 +1820,110 @@ code {
   .upload-preview-row { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 660px) {
+@media (max-width: 760px) {
+  .page-wrap {
+    width: min(100% - 24px, var(--page-max));
+  }
+  .global-header-inner {
+    height: 58px;
+    gap: 10px;
+  }
+  .brand-wordmark { font-size: 16px; }
+  .brand-pixel-box { width: 30px; height: 30px; }
+  .brand-part-store { padding: 1px 6px 2px; }
   .global-nav, .steam-search, .hide-xs { display: none; }
+  .action-install-btn, .action-library-btn {
+    height: 34px;
+    padding: 0 10px;
+  }
+
+  .mobile-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 12px 10px;
+  }
+  .mobile-nav-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mobile-nav-strip::-webkit-scrollbar { display: none; }
+  .mobile-nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: var(--surface-white);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: var(--r-pill);
+    flex-shrink: 0;
+  }
+  .mobile-nav-pill.active {
+    color: var(--ink);
+    background: var(--lime);
+    border-color: var(--ink);
+  }
+  .mobile-search {
+    display: flex;
+    align-items: center;
+    height: 38px;
+    background: var(--surface-white);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--r-pill);
+    padding: 0 12px;
+  }
+  .mobile-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 16px; /* Prevents iOS Safari auto-zoom */
+    color: var(--ink);
+  }
+
+  .store-shell { padding-top: 18px; padding-bottom: 40px; }
+  .store-main { gap: 28px; }
+  .steam-section-title { font-size: 18px; }
+  .page-heading { font-size: 24px; }
+  .featured-title { font-size: 22px; }
+  .featured-arrow { width: 32px; height: 32px; }
+  .featured-bottom { flex-direction: column; align-items: stretch; }
+  .featured-cta-group { width: 100%; }
+  .featured-cta-group > button { flex: 1; }
+
   .capsule-deck,
   .discover-grid,
   .charts-grid,
-  .form-2col {
+  .form-2col,
+  .seo-footer-games {
     grid-template-columns: 1fr;
   }
-  .steam-item-row { grid-template-columns: 120px minmax(0, 1fr); }
-  .steam-row-cap { width: 120px; }
+  .steam-categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .steam-item-row {
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 10px;
+    padding: 6px 10px 6px 6px;
+  }
+  .steam-row-cap { width: 108px; }
   .steam-row-price { display: none; }
+  .steam-modal {
+    max-height: 92dvh;
+    border-radius: 14px;
+  }
+  .detail-body { padding: 16px; gap: 16px; }
+  .detail-title { font-size: 22px; }
+  .drawer-box { width: 100%; max-width: 360px; }
+  .submit-label input,
+  .submit-label select,
+  .submit-label textarea { font-size: 16px; }
 }
