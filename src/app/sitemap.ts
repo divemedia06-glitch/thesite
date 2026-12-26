@@ -43,6 +43,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   );
 
+  const collectionRoutes: MetadataRoute.Sitemap = [
+    'best-free-browser-games',
+    'best-browser-racing-games',
+    '3d-browser-games',
+    'multiplayer-browser-games-with-friends',
+    'quick-browser-games',
+    'off-road-and-rally-browser-games',
+  ].map((slug) => ({
+    url: absoluteUrl(`/collections/${slug}`),
+    lastModified: new Date(latestRelease),
+    changeFrequency: 'weekly',
+    priority: 0.88,
+  }));
+
   const gameRoutes: MetadataRoute.Sitemap = games.map((game) => ({
     url: absoluteUrl(`/games/${game.id}`),
     lastModified: new Date(game.updatedAt || game.released),
@@ -50,5 +64,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: game.featuredHero ? 0.95 : 0.9,
   }));
 
-  return [...staticRoutes, ...genreRoutes, ...engineRoutes, ...gameRoutes];
+  return [...staticRoutes, ...genreRoutes, ...engineRoutes, ...collectionRoutes, ...gameRoutes];
 }

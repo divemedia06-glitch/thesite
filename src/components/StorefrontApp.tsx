@@ -829,6 +829,15 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                 <Link href="/engines/three-js">Three.js browser games</Link>
                 <Link href="/engines/webgpu">WebGPU browser games</Link>
               </div>
+              <h3 style={{ marginTop: 16 }}>Popular Lists</h3>
+              <div className="seo-footer-links">
+                <Link href="/collections/best-free-browser-games">Best free browser games</Link>
+                <Link href="/collections/best-browser-racing-games">Best browser racing games</Link>
+                <Link href="/collections/3d-browser-games">Best 3D browser games</Link>
+                <Link href="/collections/multiplayer-browser-games-with-friends">Multiplayer with friends</Link>
+                <Link href="/collections/quick-browser-games">Quick break games</Link>
+                <Link href="/collections/off-road-and-rally-browser-games">Off-road &amp; rally games</Link>
+              </div>
             </div>
             <div>
               <h3>All Free Browser Games</h3>
