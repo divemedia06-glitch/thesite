@@ -165,12 +165,6 @@ export default async function GenrePage({ params }: PageProps) {
             <strong style={{ color: 'var(--text)' }}>{SITE_NAME}</strong> —{' '}
             <Link href="/" style={{ color: 'var(--mint)' }}>Back to storefront</Link>
           </div>
-          <div className="terminalabs-credit">
-            made by <strong>terminaLABS</strong> ·{' '}
-            <a href="https://terminalabs.live" target="_blank" rel="noopener noreferrer">
-              terminalabs.live
-            </a>
-          </div>
         </div>
       </footer>
     </>

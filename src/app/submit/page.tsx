@@ -79,12 +79,6 @@ export default async function SubmitPage() {
             <strong style={{ color: '#f2f2ed' }}>{SITE_NAME}</strong> —{' '}
             <Link href="/" style={{ color: 'var(--lime)' }}>Back to storefront</Link>
           </div>
-          <div className="terminalabs-credit">
-            made by <strong>terminaLABS</strong> ·{' '}
-            <a href="https://terminalabs.live" target="_blank" rel="noopener noreferrer">
-              terminalabs.live
-            </a>
-          </div>
         </div>
       </footer>
     </>

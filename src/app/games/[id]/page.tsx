@@ -286,12 +286,6 @@ export default async function GameDetailPage({ params }: PageProps) {
               Browse all {allGames.length} games
             </Link>
           </div>
-          <div className="terminalabs-credit">
-            made by <strong>terminaLABS</strong> ·{' '}
-            <a href="https://terminalabs.live" target="_blank" rel="noopener noreferrer">
-              terminalabs.live
-            </a>
-          </div>
         </div>
       </footer>
     </>

@@ -855,12 +855,6 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
             <div>
               <strong>Browser Game</strong> <strong style={{ color: 'var(--lime)' }}>Store</strong> — {games.length} live games listed.
             </div>
-            <div className="terminalabs-credit">
-              made by <strong>terminaLABS</strong> ·{' '}
-              <a href="https://terminalabs.live" target="_blank" rel="noopener noreferrer">
-                terminalabs.live
-              </a>
-            </div>
           </div>
         </div>
       </footer>

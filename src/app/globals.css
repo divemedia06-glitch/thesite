@@ -1668,10 +1668,6 @@ code {
 
 .seo-footer-links a:hover { color: var(--lime); }
 
-.terminalabs-credit { color: #d9d9d2; }
-.terminalabs-credit a { color: var(--lime); font-weight: 700; }
-.terminalabs-credit a:hover { text-decoration: underline; }
-
 .toast-stack {
   position: fixed;
   right: 18px;
