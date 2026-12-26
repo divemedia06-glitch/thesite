@@ -15,7 +15,7 @@ export function getSiteUrl(): string {
   if (envUrl) {
     return envUrl.replace(/\/+$/, '');
   }
-  return 'https://browsergamestore.vercel.app';
+  return 'https://www.browsergame.store';
 }
 
 export function slugifyGenre(name: string): string {
