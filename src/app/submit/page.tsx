@@ -2,14 +2,19 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SubmitGameForm from '@/components/SubmitGameForm';
 import { BrandLogo } from '@/components/PixelIcons';
+import { getSessionUser } from '@/lib/auth';
 import { SITE_NAME } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Submit a Browser Game',
-  description: `Submit a free browser game to ${SITE_NAME}. Upload a screenshot (max 2 MB), add game details, and publish directly to the storefront.`,
+  description: `Submit a free browser game to ${SITE_NAME}. Every game and image is verified before going live.`,
 };
 
-export default function SubmitPage() {
+export default async function SubmitPage() {
+  const user = await getSessionUser();
+
   return (
     <>
       <header className="global-header">
@@ -21,9 +26,12 @@ export default function SubmitPage() {
             <nav className="global-nav" aria-label="Primary navigation">
               <Link href="/" className="global-nav-btn">Store</Link>
               <Link href="/submit" className="global-nav-btn active">Submit</Link>
+              <Link href="/account" className="global-nav-btn">Account</Link>
             </nav>
           </div>
-          <Link href="/" className="action-library-btn">Back to store</Link>
+          <Link href={user ? '/account' : '/account?next=/submit'} className="action-library-btn">
+            {user ? user.displayName : 'Sign in'}
+          </Link>
         </div>
       </header>
 
@@ -38,19 +46,38 @@ export default function SubmitPage() {
           <div>
             <h1 className="page-heading">Submit a browser game</h1>
             <p className="page-sub">
-              Add a playable web game directly to our NoSQL catalog with a validated cover screenshot (max 2 MB).
+              Every submission and cover image is held for verification before it goes live on the store.
             </p>
           </div>
         </div>
 
-        <SubmitGameForm />
+        {user ? (
+          <SubmitGameForm />
+        ) : (
+          <div className="submit-block" style={{ maxWidth: 520 }}>
+            <h2 className="submit-block-title" style={{ fontSize: 21 }}>
+              Sign in required to submit
+            </h2>
+            <p className="page-sub" style={{ margin: 0 }}>
+              Create an account or sign in with your email and password before uploading a game or cover image.
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6 }}>
+              <Link href="/account?next=/submit" className="btn-steam-play" style={{ textDecoration: 'none' }}>
+                Sign in or create account
+              </Link>
+              <Link href="/" className="btn-steam-secondary" style={{ textDecoration: 'none' }}>
+                Back to store
+              </Link>
+            </div>
+          </div>
+        )}
       </main>
 
       <footer className="steam-footer">
         <div className="page-wrap steam-footer-inner">
           <div>
-            <strong style={{ color: 'var(--text)' }}>{SITE_NAME}</strong> —{' '}
-            <Link href="/" style={{ color: 'var(--mint)' }}>Back to storefront</Link>
+            <strong style={{ color: '#f2f2ed' }}>{SITE_NAME}</strong> —{' '}
+            <Link href="/" style={{ color: 'var(--lime)' }}>Back to storefront</Link>
           </div>
           <div className="terminalabs-credit">
             made by <strong>terminaLABS</strong> ·{' '}

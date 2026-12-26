@@ -331,6 +331,9 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                 <PixelSearch size={14} />
               </span>
             </label>
+            <Link href="/account" className="action-library-btn" style={{ textDecoration: 'none' }}>
+              <span className="hide-xs">Account</span>
+            </Link>
             <button className="action-library-btn" onClick={() => setDrawerOpen(true)}>
               <PixelBookmark size={13} />
               <span className="hide-xs">Library</span>
@@ -357,6 +360,9 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
             <button className={`mobile-nav-pill ${view === 'collections' ? 'active' : ''}`} onClick={() => setView('collections')}>
               Collections
             </button>
+            <Link href="/account" className="mobile-nav-pill" style={{ textDecoration: 'none' }}>
+              Account
+            </Link>
           </div>
           <label className="mobile-search" aria-label="Search games">
             <input

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getSessionUser } from '@/lib/auth';
+import { runImageSafetyHook } from '@/lib/imageCheck';
 import { checkRateLimit, rateLimitResponse } from '@/lib/rateLimit';
 import { getStorageMode, saveUploadedImage } from '@/lib/storage';
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_IMAGE_LABEL } from '@/lib/validation';
@@ -6,6 +8,14 @@ import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_IMAGE_LABEL } from '@/lib/val
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: 'Please sign in with an account to upload images.' },
+      { status: 401 }
+    );
+  }
+
   const rl = await checkRateLimit(req, 'upload-image', 8, 600);
   if (!rl.allowed) return rateLimitResponse(rl);
 
@@ -52,11 +62,20 @@ export async function POST(req: NextRequest) {
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
+
+    const check = await runImageSafetyHook(buffer);
+    if (!check.passedTechnicalChecks) {
+      return NextResponse.json({ error: check.reason || 'Image failed verification.' }, { status: 400 });
+    }
+
     const saved = await saveUploadedImage(buffer, file.name || 'cover.png');
 
     return NextResponse.json(
       {
-        ...saved,
+        url: saved.url,
+        size: saved.size,
+        mime: saved.mime,
+        reviewStatus: check.reviewStatus,
         maxBytes: MAX_IMAGE_BYTES,
       },
       { status: 201 }

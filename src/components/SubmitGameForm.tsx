@@ -11,7 +11,6 @@ interface CreatedResult {
   genre: string;
   tech: string;
   coverImage: string;
-  db: string;
 }
 
 function formatSize(bytes: number): string {
@@ -70,7 +69,7 @@ export default function SubmitGameForm() {
         return;
       }
       setCoverUrl(data.url);
-      setUploadMeta({ size: data.size, mime: data.mime, provider: data.provider });
+      setUploadMeta({ size: data.size, mime: data.mime, provider: 'Queued for review' });
     } catch {
       setUploadError('Network error while uploading image.');
     } finally {
@@ -126,7 +125,6 @@ export default function SubmitGameForm() {
         genre: data.game.genre,
         tech: data.game.tech,
         coverImage: data.game.coverImage,
-        db: data.db,
       });
     } catch {
       setFormError('Network error while publishing game. Please try again.');
@@ -139,12 +137,12 @@ export default function SubmitGameForm() {
     return (
       <div className="submit-success-card">
         <div className="steam-price-block" style={{ marginBottom: 14 }}>
-          <span className="steam-price-badge">PUBLISHED</span>
-          <span className="steam-price-label">{created.db === 'mongodb' ? 'MongoDB' : 'Local NoSQL DB'}</span>
+          <span className="steam-price-badge">ON HOLD</span>
+          <span className="steam-price-label">Pending verification</span>
         </div>
-        <h1 className="page-heading">{created.title} is live!</h1>
+        <h1 className="page-heading">{created.title} submitted</h1>
         <p className="page-sub" style={{ marginBottom: 20 }}>
-          Your submission has been saved to the database and now has its own indexable SEO page.
+          Your game and image have been received. Your app will be live on Browser Game Store after we verify it.
         </p>
         {created.coverImage && (
           <img
@@ -156,17 +154,14 @@ export default function SubmitGameForm() {
               aspectRatio: '16 / 9',
               objectFit: 'cover',
               borderRadius: 8,
-              border: '1px solid var(--border)',
+              border: '2px solid var(--ink)',
               marginBottom: 20,
             }}
           />
         )}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-          <Link href={`/games/${created.id}`} className="btn-steam-play" style={{ textDecoration: 'none' }}>
-            View game page
-          </Link>
-          <Link href="/" className="btn-steam-secondary" style={{ textDecoration: 'none' }}>
-            Open storefront
+          <Link href="/" className="btn-steam-play" style={{ textDecoration: 'none' }}>
+            Back to storefront
           </Link>
           <button
             className="btn-steam-secondary"
@@ -396,7 +391,7 @@ export default function SubmitGameForm() {
             Cancel
           </Link>
           <button type="submit" className="btn-steam-play" disabled={submitting || uploading}>
-            {submitting ? 'Publishing…' : 'Publish game'}
+            {submitting ? 'Submitting…' : 'Submit for review'}
           </button>
         </div>
       </form>
@@ -435,12 +430,12 @@ export default function SubmitGameForm() {
 
         <div className="detail-well" style={{ marginTop: 14 }}>
           <div className="detail-kv">
-            <span>Database</span>
-            <strong>NoSQL (MongoDB / JSON)</strong>
+            <span>Publishing</span>
+            <strong>Reviewed before live</strong>
           </div>
           <div className="detail-kv">
-            <span>Image storage</span>
-            <strong>Blob / Local Disk</strong>
+            <span>Image check</span>
+            <strong>Automated + manual</strong>
           </div>
           <div className="detail-kv" style={{ border: 'none', paddingBottom: 0 }}>
             <span>Max upload size</span>

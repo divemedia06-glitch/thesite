@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getSessionUser } from '@/lib/auth';
 import { createGameInDb, findDuplicateGame, getDbMode, listGamesFromDb } from '@/lib/db';
 import { checkRateLimit, rateLimitResponse } from '@/lib/rateLimit';
 import { createGameSchema } from '@/lib/validation';
@@ -26,6 +27,14 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: 'Please sign in with an account to submit a game.' },
+      { status: 401 }
+    );
+  }
+
   const rl = await checkRateLimit(req, 'submit-game', 5, 900);
   if (!rl.allowed) return rateLimitResponse(rl);
 
@@ -57,11 +66,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const created = await createGameInDb(parsed.data);
+    const created = await createGameInDb(parsed.data, { id: user.id, email: user.email });
     return NextResponse.json(
       {
         game: created,
-        db: getDbMode(),
+        message: 'Your game has been submitted and will be live after verification.',
       },
       { status: 201 }
     );

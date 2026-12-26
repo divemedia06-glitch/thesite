@@ -6,10 +6,12 @@ import { GAMES as SEED_GAMES, type GameEntry } from '@/data/games';
 import { slugifyId, type CreateGameInput } from '@/lib/validation';
 
 export interface StoredGameDocument extends GameEntry {
-  status: 'published';
+  status: 'published' | 'pending';
   createdAt: string;
   updatedAt: string;
   isUserSubmitted?: boolean;
+  submittedByUserId?: string;
+  submittedByEmail?: string;
 }
 
 export type DbMode = 'upstash-redis' | 'mongodb' | 'local-nosql';
@@ -62,7 +64,15 @@ function toSeedDoc(game: GameEntry): StoredGameDocument {
   };
 }
 
-function buildNewDoc(id: string, input: CreateGameInput): StoredGameDocument {
+function escapeRegex(input: string): string {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildNewDoc(
+  id: string,
+  input: CreateGameInput,
+  submitter?: { id: string; email: string }
+): StoredGameDocument {
   const now = new Date().toISOString();
   const palettes: Record<string, [string, string, string]> = {
     Action: ['#102542', '#1d4e89', '#0f172a'],
@@ -104,8 +114,10 @@ function buildNewDoc(id: string, input: CreateGameInput): StoredGameDocument {
       colors: palettes[input.genre] || ['#181b21', '#272c36', '#111317'],
       accent: '#6366f1',
     },
-    status: 'published',
+    status: 'pending',
     isUserSubmitted: true,
+    submittedByUserId: submitter?.id,
+    submittedByEmail: submitter?.email,
     createdAt: now,
     updatedAt: now,
   };
@@ -313,6 +325,7 @@ export async function listGamesFromDb(filters?: {
   const q = filters?.q?.trim().toLowerCase();
 
   const list = docs.filter((g) => {
+    if (g.status === 'pending') return false;
     const matchGenre =
       !genre ||
       genre === 'All' ||
@@ -351,40 +364,46 @@ export async function listGamesFromDb(filters?: {
 
 export async function getGameFromDb(id: string): Promise<StoredGameDocument | null> {
   const mode = getDbMode();
-  if (mode === 'upstash-redis') return redisGetOne(id);
+  if (mode === 'upstash-redis') {
+    const doc = await redisGetOne(id);
+    return doc && doc.status !== 'pending' ? doc : null;
+  }
   if (mode === 'mongodb') {
     const col = await getMongoCollection();
-    const doc = await col.findOne({ id }, { projection: { _id: 0 } });
+    const doc = await col.findOne({ id, status: 'published' }, { projection: { _id: 0 } });
     return (doc as StoredGameDocument) || null;
   }
   const docs = await readLocalDb();
-  return docs.find((g) => g.id === id) ?? null;
+  return docs.find((g) => g.id === id && g.status !== 'pending') ?? null;
 }
 
-export async function createGameInDb(input: CreateGameInput): Promise<StoredGameDocument> {
+export async function createGameInDb(
+  input: CreateGameInput,
+  submitter?: { id: string; email: string }
+): Promise<StoredGameDocument> {
   const mode = getDbMode();
   const baseSlug = slugifyId(input.title);
 
   if (mode === 'upstash-redis') {
     const keys = await redisCmd<string[]>(['HKEYS', REDIS_HASH_KEY]);
     const id = makeUniqueSlug(baseSlug, new Set(Array.isArray(keys) ? keys : []));
-    const doc = buildNewDoc(id, input);
+    const doc = buildNewDoc(id, input, submitter);
     await redisPutOne(doc);
     return doc;
   }
 
   if (mode === 'mongodb') {
     const col = await getMongoCollection();
-    const existing = await col.find({ id: { $regex: `^${baseSlug}` } }, { projection: { id: 1 } }).toArray();
+    const existing = await col.find({ id: { $regex: `^${escapeRegex(baseSlug)}` } }, { projection: { id: 1 } }).toArray();
     const id = makeUniqueSlug(baseSlug, new Set(existing.map((e) => e.id)));
-    const doc = buildNewDoc(id, input);
+    const doc = buildNewDoc(id, input, submitter);
     await col.insertOne(doc);
     return doc;
   }
 
   const docs = await readLocalDb();
   const id = makeUniqueSlug(baseSlug, new Set(docs.map((d) => d.id)));
-  const doc = buildNewDoc(id, input);
+  const doc = buildNewDoc(id, input, submitter);
   await writeLocalDb([doc, ...docs]);
   return doc;
 }
