@@ -11,6 +11,16 @@ import {
 import { createFallbackCover } from '@/lib/art';
 import { slugifyGenre } from '@/lib/seo';
 import AdSlot from '@/components/AdSlot';
+import {
+  BrandLogo,
+  GenrePixelIcon,
+  PixelBookmark,
+  PixelPlay,
+  PixelPlus,
+  PixelSearch,
+  PixelSparkle,
+  PixelTrophy,
+} from '@/components/PixelIcons';
 
 type StoreView = 'store' | 'discover' | 'charts' | 'collections';
 type CatalogTab = 'trending' | 'topRated' | 'newReleases' | 'multiplayer' | 'quickPlay';
@@ -308,7 +318,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
             <span className="steam-price-label">{g.tech}</span>
           </div>
           <button className="btn-steam-play" onClick={(e) => launchGame(g, e)}>
-            Play
+            <PixelPlay size={10} /> Play
           </button>
         </div>
       </div>
@@ -327,30 +337,26 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                 setView('store');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
+              aria-label="Browser Game Store Home"
             >
-              <span className="steam-brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm3.1 6.2a2.6 2.6 0 1 1-2.6 2.6 2.6 2.6 0 0 1 2.6-2.6Zm-5.4 7.7a2.1 2.1 0 1 1 2.1-2.1 2.1 2.1 0 0 1-2.1 2.1Z" />
-                </svg>
-              </span>
-              <span className="steam-brand-word">BROWSER GAME STORE</span>
+              <BrandLogo />
             </button>
 
             <nav className="global-nav" aria-label="Primary navigation">
               <button className={`global-nav-btn ${view === 'store' ? 'active' : ''}`} onClick={() => setView('store')}>
-                STORE
+                <PixelSparkle size={12} /> Store
               </button>
               <button className={`global-nav-btn ${view === 'discover' ? 'active' : ''}`} onClick={() => setView('discover')}>
-                DISCOVER
+                Discover
               </button>
               <button className={`global-nav-btn ${view === 'charts' ? 'active' : ''}`} onClick={() => setView('charts')}>
-                CHARTS
+                <PixelTrophy size={12} /> Charts
               </button>
               <button
                 className={`global-nav-btn ${view === 'collections' ? 'active' : ''}`}
                 onClick={() => setView('collections')}
               >
-                COLLECTIONS
+                Collections
               </button>
             </nav>
           </div>
@@ -370,18 +376,16 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                 placeholder="Search games..."
               />
               <span className="steam-search-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                  <circle cx="11" cy="11" r="7" />
-                  <line x1="21" y1="21" x2="16.2" y2="16.2" />
-                </svg>
+                <PixelSearch size={14} />
               </span>
             </label>
             <button className="action-library-btn" onClick={() => setDrawerOpen(true)}>
+              <PixelBookmark size={13} />
               <span className="hide-xs">Library</span>
               <span className="lib-count">{savedIds.length}</span>
             </button>
             <Link href="/submit" className="action-install-btn" style={{ textDecoration: 'none' }}>
-              + Add game
+              <PixelPlus size={12} /> Add game
             </Link>
           </div>
         </div>
@@ -420,7 +424,8 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                   className={`gutter-link ${view === 'discover' && discoverGenre === g.name ? 'active' : ''}`}
                   onClick={() => openGenre(g.name)}
                 >
-                  {g.name}
+                  <GenrePixelIcon genre={g.name} size={13} />
+                  <span>{g.name}</span>
                 </button>
               ))}
             </div>
@@ -454,9 +459,11 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
               {/* 1. Signature Steam Featured & Recommended */}
               <section>
                 <div className="steam-section-head">
-                  <h1 className="steam-section-title">FEATURED &amp; RECOMMENDED</h1>
-                  <span style={{ fontSize: 12, color: 'var(--steam-text-muted)' }}>
-                    First-page previews of curated web games
+                  <h1 className="steam-section-title">
+                    <PixelSparkle size={18} /> Featured &amp; Recommended
+                  </h1>
+                  <span style={{ fontSize: 12.5, color: 'var(--ink-muted)' }}>
+                    Real first-page previews
                   </span>
                 </div>
 
@@ -536,7 +543,9 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
               {/* 2. Special Spotlights (3-up Steam Capsules) */}
               <section>
                 <div className="steam-section-head">
-                  <h2 className="steam-section-title">CURATED SPOTLIGHTS</h2>
+                  <h2 className="steam-section-title">
+                    <PixelTrophy size={18} /> Curated Spotlights
+                  </h2>
                   <button className="steam-more-btn" onClick={() => setView('collections')}>
                     View all
                   </button>
@@ -553,7 +562,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
               {/* 3. Browse by Category */}
               <section>
                 <div className="steam-section-head">
-                  <h2 className="steam-section-title">BROWSE BY CATEGORY</h2>
+                  <h2 className="steam-section-title">Browse by Category</h2>
                   <button className="steam-more-btn" onClick={() => openGenre('All')}>
                     Browse all
                   </button>
@@ -563,7 +572,9 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                     <button key={c.label} className="steam-cat-tile" onClick={() => openGenre(c.genre)}>
                       <img src={c.img} alt={c.label} />
                       <div className="steam-cat-tint" style={{ background: c.tint }} />
-                      <span className="steam-cat-label">{c.label}</span>
+                      <span className="steam-cat-label">
+                        <GenrePixelIcon genre={c.genre} size={12} /> {c.genre}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -841,7 +852,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
 
           <div className="steam-footer-inner" style={{ paddingTop: 20, marginTop: 22, borderTop: '1px solid var(--border)' }}>
             <div>
-              <strong style={{ color: 'var(--text)' }}>Browser Game Store</strong> — {games.length} live games listed.
+              <strong>Browser Game</strong> <strong style={{ color: 'var(--lime)' }}>Store</strong> — {games.length} live games listed.
             </div>
             <div className="terminalabs-credit">
               made by <strong>terminaLABS</strong> ·{' '}

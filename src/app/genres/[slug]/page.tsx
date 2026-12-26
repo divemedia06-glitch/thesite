@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { STORE_GENRES, type StoreGenre } from '@/data/games';
 import { listGamesFromDb } from '@/lib/db';
 import AdSlot from '@/components/AdSlot';
+import { BrandLogo, GenrePixelIcon } from '@/components/PixelIcons';
 import { createFallbackCover } from '@/lib/art';
 import {
   SITE_NAME,
@@ -82,13 +83,8 @@ export default async function GenrePage({ params }: PageProps) {
       <header className="global-header">
         <div className="page-wrap global-header-inner">
           <div className="global-left">
-            <Link href="/" className="steam-brand">
-              <span className="steam-brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm3.1 6.2a2.6 2.6 0 1 1-2.6 2.6 2.6 2.6 0 0 1 2.6-2.6Zm-5.4 7.7a2.1 2.1 0 1 1 2.1-2.1 2.1 2.1 0 0 1-2.1 2.1Z" />
-                </svg>
-              </span>
-              <span className="steam-brand-word">BROWSER GAME STORE</span>
+            <Link href="/" className="steam-brand" aria-label="Browser Game Store Home">
+              <BrandLogo />
             </Link>
             <nav className="global-nav" aria-label="Primary navigation">
               <Link href="/" className="global-nav-btn">Store</Link>
@@ -124,7 +120,7 @@ export default async function GenrePage({ params }: PageProps) {
                 href={`/genres/${itemSlug}`}
                 className={`filter-chip ${itemSlug === slug ? 'active' : ''}`}
               >
-                {item.name}
+                <GenrePixelIcon genre={item.name} size={12} /> {item.name}
               </Link>
             );
           })}

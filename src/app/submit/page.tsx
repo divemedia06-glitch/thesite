@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SubmitGameForm from '@/components/SubmitGameForm';
+import { BrandLogo } from '@/components/PixelIcons';
 import { SITE_NAME } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -14,13 +15,8 @@ export default function SubmitPage() {
       <header className="global-header">
         <div className="page-wrap global-header-inner">
           <div className="global-left">
-            <Link href="/" className="steam-brand">
-              <span className="steam-brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm3.1 6.2a2.6 2.6 0 1 1-2.6 2.6 2.6 2.6 0 0 1 2.6-2.6Zm-5.4 7.7a2.1 2.1 0 1 1 2.1-2.1 2.1 2.1 0 0 1-2.1 2.1Z" />
-                </svg>
-              </span>
-              <span className="steam-brand-word">BROWSER GAME STORE</span>
+            <Link href="/" className="steam-brand" aria-label="Browser Game Store Home">
+              <BrandLogo />
             </Link>
             <nav className="global-nav" aria-label="Primary navigation">
               <Link href="/" className="global-nav-btn">Store</Link>
