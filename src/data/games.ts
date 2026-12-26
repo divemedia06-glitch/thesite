@@ -54,6 +54,33 @@ export const STORE_GENRES: StoreGenre[] = [
 
 export const GAMES: GameEntry[] = [
   {
+    id: 'sand-sim-racing',
+    title: 'Sand Sim Racing',
+    creator: 'thomasma-labs.com',
+    genre: 'Racing',
+    subgenres: ['Racing', 'Simulation'],
+    tech: 'WebGPU',
+    rating: 0,
+    reviewCount: 0,
+    sentiment: 'No ratings yet',
+    plays: 0,
+    session: '3–10 min',
+    released: '2026-12-26',
+    featuredHero: true,
+    featuredCarousel: true,
+    spotlight: true,
+    kicker: 'WebGPU Sand Demo',
+    tagline: 'Drive a pick-up on living sand: a WebGPU tech demo of dunes, ruts and sand that moves under the tyres.',
+    description:
+      'Drive a pick-up truck across living, deformable sand dunes powered by WebGPU. Watch tire ruts carve and sand physically shift under your wheels directly in your browser.',
+    controls: 'WASD / Arrows to drive across dunes',
+    tags: ['WebGPU', 'Sand Physics', 'Off-Road', 'Tech Demo'],
+    seoKeywords: ['Sand Sim Racing', 'thomasma labs sand sim', 'WebGPU sand physics racing', 'living sand browser game'],
+    playUrl: 'https://thomasma-labs.com/experiments/sand-sim-racing/app/',
+    coverImage: '/screens/sand-sim-racing.png',
+    art: { id: 'sand-sim-racing', theme: 'desert', colors: ['#3b240e', '#9a5b1a', '#d97706'], accent: '#c4f041' },
+  },
+  {
     id: 'mud-wheels',
     title: 'Mud Wheels',
     creator: 'mud-wheels.mindblown.ai',
