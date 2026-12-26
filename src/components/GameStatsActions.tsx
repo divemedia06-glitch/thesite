@@ -28,6 +28,33 @@ export default function GameStatsActions({
   const [ratingBusy, setRatingBusy] = useState(false);
   const [voted, setVoted] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  React.useEffect(() => {
+    try {
+      const raw = localStorage.getItem('bgs_next_saved_v1');
+      if (raw) {
+        const ids = JSON.parse(raw) as string[];
+        setSaved(Array.isArray(ids) && ids.includes(gameId));
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [gameId]);
+
+  const toggleLibrary = () => {
+    try {
+      const raw = localStorage.getItem('bgs_next_saved_v1');
+      const ids: string[] = raw ? JSON.parse(raw) : [];
+      const exists = ids.includes(gameId);
+      const next = exists ? ids.filter((x) => x !== gameId) : [gameId, ...ids];
+      localStorage.setItem('bgs_next_saved_v1', JSON.stringify(next));
+      setSaved(!exists);
+      setMessage(exists ? 'Removed from Library.' : 'Saved to Library.');
+    } catch {
+      setMessage('Could not update Library.');
+    }
+  };
 
   const handlePlay = () => {
     window.open(playUrl, '_blank', 'noopener,noreferrer');
@@ -82,6 +109,15 @@ export default function GameStatsActions({
         style={{ width: '100%', padding: '12px 16px', fontSize: 15 }}
       >
         Play {gameTitle} Free
+      </button>
+
+      <button
+        type="button"
+        onClick={toggleLibrary}
+        className="btn-steam-secondary"
+        style={{ width: '100%', padding: '9px 14px', fontSize: 13.5 }}
+      >
+        {saved ? 'Saved in Library' : 'Save to Library'}
       </button>
 
       <div className="detail-kv">

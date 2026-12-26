@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   CURATED_COLLECTIONS,
   GAMES as INITIAL_GAMES,
@@ -38,6 +39,7 @@ function formatPlays(n: number): string {
 }
 
 export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initialGames?: GameEntry[] }) {
+  const router = useRouter();
   const [games, setGames] = useState<GameEntry[]>(initialGames);
   const [view, setView] = useState<StoreView>('store');
   const [featuredIndex, setFeaturedIndex] = useState(0);
@@ -51,7 +53,6 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
   const [recentIds, setRecentIds] = useState<string[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>('saved');
-  const [detailGameId, setDetailGameId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<{ id: number; text: string }[]>([]);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -75,7 +76,6 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
         searchRef.current?.focus();
       }
       if (e.key === 'Escape') {
-        setDetailGameId(null);
         setDrawerOpen(false);
       }
     };
@@ -238,7 +238,10 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
     [games]
   );
 
-  const detailGame = detailGameId ? games.find((g) => g.id === detailGameId) ?? null : null;
+  const openGamePage = (id: string) => {
+    router.push(`/games/${id}`);
+  };
+
   const drawerList = (drawerTab === 'saved' ? savedIds : recentIds)
     .map((id) => games.find((g) => g.id === id))
     .filter((g): g is GameEntry => Boolean(g));
@@ -254,7 +257,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
   );
 
   const renderCapsuleCard = (g: GameEntry) => (
-    <article key={g.id} className="capsule-card" onClick={() => setDetailGameId(g.id)}>
+    <article key={g.id} className="capsule-card" onClick={() => openGamePage(g.id)}>
       <div className="capsule-media">
         <img src={imgSrc(g)} alt={`${g.title} first page`} loading="lazy" onError={() => markImgFailed(g.id)} />
       </div>
@@ -461,7 +464,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                     </svg>
                   </button>
 
-                  <div className="featured-media" onClick={() => setDetailGameId(currentFeatured.id)}>
+                  <div className="featured-media" onClick={() => openGamePage(currentFeatured.id)}>
                     <img
                       src={imgSrc(currentFeatured)}
                       alt={`${currentFeatured.title} first page`}
@@ -592,7 +595,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                         key={g.id}
                         className={`steam-item-row ${previewGame?.id === g.id ? 'active' : ''}`}
                         onMouseEnter={() => setPreviewId(g.id)}
-                        onClick={() => setDetailGameId(g.id)}
+                        onClick={() => openGamePage(g.id)}
                       >
                         <div className="steam-row-cap">
                           <img src={imgSrc(g)} alt={g.title} onError={() => markImgFailed(g.id)} />
@@ -754,7 +757,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                   <div key={col.title} className="chart-panel">
                     <h3>{col.title}</h3>
                     {col.list.map((g, idx) => (
-                      <div key={g.id} className="chart-row" onClick={() => setDetailGameId(g.id)}>
+                      <div key={g.id} className="chart-row" onClick={() => openGamePage(g.id)}>
                         <span className="chart-rank">{idx + 1}</span>
                         <img className="chart-thumb" src={imgSrc(g)} alt={g.title} onError={() => markImgFailed(g.id)} />
                         <div style={{ minWidth: 0 }}>
@@ -846,89 +849,6 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
           </div>
         </div>
       </footer>
-
-      {/* ==================== DETAIL MODAL ==================== */}
-      {detailGame && (
-        <div className="overlay-backdrop" onClick={() => setDetailGameId(null)}>
-          <div className="steam-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-x" onClick={() => setDetailGameId(null)} aria-label="Close">
-              ✕
-            </button>
-            <div className="detail-banner">
-              <img
-                src={imgSrc(detailGame)}
-                alt={`${detailGame.title} first page`}
-                onError={() => markImgFailed(detailGame.id)}
-              />
-            </div>
-            <div className="detail-body">
-              <div>
-                <h2 className="detail-title">{detailGame.title}</h2>
-                <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#c6d4df', lineHeight: 1.55 }}>
-                  {detailGame.description}
-                </p>
-                <div style={{ fontSize: 12, color: 'var(--steam-text-muted)', marginBottom: 6 }}>Controls</div>
-                <p style={{ margin: '0 0 16px', fontSize: 13, color: '#dbe7f0' }}>{detailGame.controls}</p>
-                <div className="featured-tags">
-                  {detailGame.tags.map((t) => (
-                    <span key={t} className="steam-tag">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="detail-well">
-                <button
-                  className="btn-steam-play"
-                  style={{ width: '100%', padding: '10px 14px', fontSize: 14 }}
-                  onClick={(e) => launchGame(detailGame, e)}
-                >
-                  Play in browser
-                </button>
-                <button
-                  className="btn-steam-secondary"
-                  style={{ width: '100%' }}
-                  onClick={(e) => toggleSave(detailGame, e)}
-                >
-                  {savedIds.includes(detailGame.id) ? 'Saved in Library' : 'Save to Library'}
-                </button>
-                <Link
-                  href={`/games/${detailGame.id}`}
-                  className="btn-steam-secondary"
-                  style={{ width: '100%', textAlign: 'center', textDecoration: 'none', display: 'block' }}
-                >
-                  Open full game page
-                </Link>
-                <div className="detail-kv">
-                  <span>Host</span>
-                  <strong>{detailGame.creator}</strong>
-                </div>
-                <div className="detail-kv">
-                  <span>Engine</span>
-                  <strong>{detailGame.tech}</strong>
-                </div>
-                <div className="detail-kv">
-                  <span>Rating</span>
-                  <strong style={{ color: detailGame.reviewCount > 0 ? 'var(--mint)' : 'var(--text-muted)' }}>
-                    {detailGame.reviewCount > 0
-                      ? `${detailGame.rating.toFixed(1)} / 5 (${detailGame.reviewCount})`
-                      : 'No ratings yet'}
-                  </strong>
-                </div>
-                <div className="detail-kv">
-                  <span>Plays</span>
-                  <strong>{detailGame.plays.toLocaleString()}</strong>
-                </div>
-                <div className="detail-kv">
-                  <span>Added</span>
-                  <strong>{detailGame.released}</strong>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* ==================== LIBRARY DRAWER ==================== */}
       {drawerOpen && (
