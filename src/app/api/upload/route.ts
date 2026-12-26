@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit, rateLimitResponse } from '@/lib/rateLimit';
 import { getStorageMode, saveUploadedImage } from '@/lib/storage';
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_IMAGE_LABEL } from '@/lib/validation';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
+  const rl = await checkRateLimit(req, 'upload-image', 8, 600);
+  if (!rl.allowed) return rateLimitResponse(rl);
+
   try {
     const contentLengthHeader = req.headers.get('content-length');
     if (contentLengthHeader) {

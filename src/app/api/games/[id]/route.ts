@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { deleteGameFromDb, getGameFromDb, incrementPlayCount, rateGameInDb } from '@/lib/db';
+import { checkRateLimit, rateLimitResponse } from '@/lib/rateLimit';
 import { patchGameSchema } from '@/lib/validation';
 
 export const dynamic = 'force-dynamic';
@@ -23,6 +24,9 @@ export async function GET(_req: NextRequest, context: Context) {
 }
 
 export async function PATCH(req: NextRequest, context: Context) {
+  const rl = await checkRateLimit(req, 'game-action', 20, 60);
+  if (!rl.allowed) return rateLimitResponse(rl);
+
   try {
     const { id } = await context.params;
     const body = await req.json();

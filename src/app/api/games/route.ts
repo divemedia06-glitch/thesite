@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createGameInDb, findDuplicateGame, getDbMode, listGamesFromDb } from '@/lib/db';
+import { checkRateLimit, rateLimitResponse } from '@/lib/rateLimit';
 import { createGameSchema } from '@/lib/validation';
 
 export const dynamic = 'force-dynamic';
@@ -25,6 +26,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const rl = await checkRateLimit(req, 'submit-game', 5, 900);
+  if (!rl.allowed) return rateLimitResponse(rl);
+
   try {
     const body = await req.json();
     const parsed = createGameSchema.safeParse(body);
