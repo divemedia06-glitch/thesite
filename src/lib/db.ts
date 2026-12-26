@@ -12,6 +12,9 @@ export interface StoredGameDocument extends GameEntry {
   isUserSubmitted?: boolean;
 }
 
+export type DbMode = 'upstash-redis' | 'mongodb' | 'local-nosql';
+
+const REDIS_HASH_KEY = 'bgs:games';
 const LOCAL_DB_DIR = process.env.VERCEL
   ? path.join(os.tmpdir(), 'browsergamestore', 'db')
   : path.join(process.cwd(), 'data', 'db');
@@ -20,11 +23,28 @@ const LOCAL_DB_FILE = path.join(LOCAL_DB_DIR, 'games.json');
 const globalForDb = globalThis as typeof globalThis & {
   __bgsMongoClientPromise?: Promise<MongoClient>;
   __bgsMongoSeeded?: boolean;
+  __bgsRedisSeeded?: boolean;
   __bgsMemoryGames?: StoredGameDocument[];
 };
 
-export function getDbMode(): 'mongodb' | 'local-nosql' {
-  return process.env.MONGODB_URI ? 'mongodb' : 'local-nosql';
+function getRedisCreds(): { url: string; token: string } | null {
+  const url = (
+    process.env.UPSTASH_REDIS_REST_URL ||
+    process.env.KV_REST_API_URL ||
+    ''
+  ).replace(/\/+$/, '');
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.KV_REST_API_TOKEN ||
+    '';
+  if (url && token) return { url, token };
+  return null;
+}
+
+export function getDbMode(): DbMode {
+  if (getRedisCreds()) return 'upstash-redis';
+  if (process.env.MONGODB_URI) return 'mongodb';
+  return 'local-nosql';
 }
 
 function toSeedDoc(game: GameEntry): StoredGameDocument {
@@ -40,6 +60,132 @@ function toSeedDoc(game: GameEntry): StoredGameDocument {
     reviewCount: 0,
     sentiment: 'No ratings yet',
   };
+}
+
+function buildNewDoc(id: string, input: CreateGameInput): StoredGameDocument {
+  const now = new Date().toISOString();
+  const palettes: Record<string, [string, string, string]> = {
+    Action: ['#102542', '#1d4e89', '#0f172a'],
+    Racing: ['#2a0845', '#7b1fa2', '#1e293b'],
+    Arcade: ['#3b0764', '#be185d', '#1e1b4b'],
+    Strategy: ['#2b193d', '#4a2545', '#111827'],
+    Horror: ['#0b0f17', '#3f1d28', '#1f2937'],
+    Sports: ['#0c4a6e', '#0369a1', '#0f172a'],
+    Puzzle: ['#0f2e3d', '#16697a', '#0c4a6e'],
+    Multiplayer: ['#14213d', '#1d3557', '#0f172a'],
+    Simulation: ['#1b3a2f', '#2d6a4f', '#0f172a'],
+  };
+  return {
+    id,
+    title: input.title,
+    creator: input.creator,
+    genre: input.genre,
+    subgenres: Array.from(new Set([input.genre, ...input.subgenres])),
+    tech: input.tech,
+    rating: 0,
+    reviewCount: 0,
+    sentiment: 'No ratings yet',
+    plays: 0,
+    session: input.session || '5–15 min',
+    released: now.slice(0, 10),
+    featuredHero: false,
+    featuredCarousel: true,
+    spotlight: false,
+    tagline: input.tagline,
+    description: input.description,
+    controls: input.controls,
+    tags: input.tags.length > 0 ? input.tags : [input.genre, input.tech, 'Free'],
+    seoKeywords: [input.title, `${input.title} browser game`, `play ${input.title} online`],
+    playUrl: input.playUrl,
+    coverImage: input.coverImage || '',
+    art: {
+      id,
+      theme: 'space',
+      colors: palettes[input.genre] || ['#181b21', '#272c36', '#111317'],
+      accent: '#6366f1',
+    },
+    status: 'published',
+    isUserSubmitted: true,
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+function makeUniqueSlug(baseSlug: string, existingIds: Set<string>): string {
+  if (!existingIds.has(baseSlug)) return baseSlug;
+  let n = 2;
+  while (existingIds.has(`${baseSlug}-${n}`)) n++;
+  return `${baseSlug}-${n}`;
+}
+
+function computeSentiment(avg: number): string {
+  if (avg >= 4.7) return 'Overwhelmingly Positive';
+  if (avg >= 4.2) return 'Very Positive';
+  if (avg >= 3.5) return 'Mostly Positive';
+  return 'Mixed';
+}
+
+// ==================== UPSTASH REDIS REST DRIVER (ZERO EXTRA DEPS) ====================
+async function redisCmd<T = unknown>(args: (string | number)[]): Promise<T> {
+  const creds = getRedisCreds();
+  if (!creds) throw new Error('Redis credentials missing');
+
+  const res = await fetch(creds.url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${creds.token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(args),
+    cache: 'no-store',
+  });
+
+  if (!res.ok) {
+    throw new Error(`Upstash Redis HTTP ${res.status}`);
+  }
+  const data = (await res.json()) as { result: T; error?: string };
+  if (data.error) throw new Error(data.error);
+  return data.result;
+}
+
+async function ensureRedisSeeded(): Promise<void> {
+  if (globalForDb.__bgsRedisSeeded) return;
+  const count = await redisCmd<number>(['HLEN', REDIS_HASH_KEY]);
+  if (!count || count === 0) {
+    const args: (string | number)[] = ['HSET', REDIS_HASH_KEY];
+    for (const game of SEED_GAMES) {
+      const doc = toSeedDoc(game);
+      args.push(doc.id, JSON.stringify(doc));
+    }
+    await redisCmd(args);
+  }
+  globalForDb.__bgsRedisSeeded = true;
+}
+
+async function redisGetAll(): Promise<StoredGameDocument[]> {
+  await ensureRedisSeeded();
+  const flat = await redisCmd<string[]>(['HVALS', REDIS_HASH_KEY]);
+  if (!Array.isArray(flat)) return [];
+  return flat
+    .map((raw) => {
+      try {
+        return JSON.parse(raw) as StoredGameDocument;
+      } catch {
+        return null;
+      }
+    })
+    .filter((d): d is StoredGameDocument => Boolean(d));
+}
+
+async function redisGetOne(id: string): Promise<StoredGameDocument | null> {
+  await ensureRedisSeeded();
+  const raw = await redisCmd<string | null>(['HGET', REDIS_HASH_KEY, id]);
+  if (!raw) return null;
+  return JSON.parse(raw) as StoredGameDocument;
+}
+
+async function redisPutOne(doc: StoredGameDocument): Promise<void> {
+  await redisCmd(['HSET', REDIS_HASH_KEY, doc.id, JSON.stringify(doc)]);
 }
 
 // ==================== MONGODB NOSQL DRIVER ====================
@@ -69,7 +215,7 @@ async function getMongoCollection(): Promise<Collection<StoredGameDocument>> {
   return col;
 }
 
-// ==================== LOCAL JSON NOSQL DOCUMENT STORE (WITH SAFE FALLBACK) ====================
+// ==================== LOCAL JSON NOSQL FALLBACK ====================
 async function readLocalDb(): Promise<StoredGameDocument[]> {
   try {
     await fs.mkdir(LOCAL_DB_DIR, { recursive: true });
@@ -80,7 +226,7 @@ async function readLocalDb(): Promise<StoredGameDocument[]> {
       return parsed;
     }
   } catch {
-    // File does not exist yet or filesystem is read-only — fall through to seed/memory
+    // Seed or fallback to in-memory
   }
 
   if (globalForDb.__bgsMemoryGames && globalForDb.__bgsMemoryGames.length > 0) {
@@ -101,7 +247,6 @@ async function writeLocalDb(docs: StoredGameDocument[]): Promise<void> {
     await fs.writeFile(tmpFile, JSON.stringify(docs, null, 2), 'utf8');
     await fs.rename(tmpFile, LOCAL_DB_FILE);
   } catch (err) {
-    // Never crash SSR/API on read-only serverless filesystems; keep in-memory state
     console.warn('Local DB write skipped (filesystem unavailable):', err instanceof Error ? err.message : err);
   }
 }
@@ -113,9 +258,12 @@ export async function listGamesFromDb(filters?: {
   q?: string;
   sort?: string;
 }): Promise<StoredGameDocument[]> {
+  const mode = getDbMode();
   let docs: StoredGameDocument[];
 
-  if (getDbMode() === 'mongodb') {
+  if (mode === 'upstash-redis') {
+    docs = await redisGetAll();
+  } else if (mode === 'mongodb') {
     const col = await getMongoCollection();
     const raw = await col.find({ status: 'published' }, { projection: { _id: 0 } }).toArray();
     docs = raw as StoredGameDocument[];
@@ -127,7 +275,7 @@ export async function listGamesFromDb(filters?: {
   const tech = filters?.tech?.trim();
   const q = filters?.q?.trim().toLowerCase();
 
-  let list = docs.filter((g) => {
+  const list = docs.filter((g) => {
     const matchGenre =
       !genre ||
       genre === 'All' ||
@@ -158,14 +306,16 @@ export async function listGamesFromDb(filters?: {
       list.sort((a, b) => a.title.localeCompare(b.title));
       break;
     default:
-      list.sort((a, b) => b.plays * b.rating - a.plays * a.rating);
+      list.sort((a, b) => b.plays * (b.rating || 1) - a.plays * (a.rating || 1));
   }
 
   return list;
 }
 
 export async function getGameFromDb(id: string): Promise<StoredGameDocument | null> {
-  if (getDbMode() === 'mongodb') {
+  const mode = getDbMode();
+  if (mode === 'upstash-redis') return redisGetOne(id);
+  if (mode === 'mongodb') {
     const col = await getMongoCollection();
     const doc = await col.findOne({ id }, { projection: { _id: 0 } });
     return (doc as StoredGameDocument) || null;
@@ -174,113 +324,47 @@ export async function getGameFromDb(id: string): Promise<StoredGameDocument | nu
   return docs.find((g) => g.id === id) ?? null;
 }
 
-function makeUniqueSlug(baseSlug: string, existingIds: Set<string>): string {
-  if (!existingIds.has(baseSlug)) return baseSlug;
-  let n = 2;
-  while (existingIds.has(`${baseSlug}-${n}`)) n++;
-  return `${baseSlug}-${n}`;
-}
-
 export async function createGameInDb(input: CreateGameInput): Promise<StoredGameDocument> {
-  const now = new Date().toISOString();
+  const mode = getDbMode();
   const baseSlug = slugifyId(input.title);
-  const palettes: Record<string, [string, string, string]> = {
-    Action: ['#102542', '#1d4e89', '#0f172a'],
-    Racing: ['#2a0845', '#7b1fa2', '#1e293b'],
-    Arcade: ['#3b0764', '#be185d', '#1e1b4b'],
-    Strategy: ['#2b193d', '#4a2545', '#111827'],
-    Horror: ['#0b0f17', '#3f1d28', '#1f2937'],
-    Sports: ['#0c4a6e', '#0369a1', '#0f172a'],
-    Puzzle: ['#0f2e3d', '#16697a', '#0c4a6e'],
-    Multiplayer: ['#14213d', '#1d3557', '#0f172a'],
-    Simulation: ['#1b3a2f', '#2d6a4f', '#0f172a'],
-  };
 
-  if (getDbMode() === 'mongodb') {
+  if (mode === 'upstash-redis') {
+    const keys = await redisCmd<string[]>(['HKEYS', REDIS_HASH_KEY]);
+    const id = makeUniqueSlug(baseSlug, new Set(Array.isArray(keys) ? keys : []));
+    const doc = buildNewDoc(id, input);
+    await redisPutOne(doc);
+    return doc;
+  }
+
+  if (mode === 'mongodb') {
     const col = await getMongoCollection();
     const existing = await col.find({ id: { $regex: `^${baseSlug}` } }, { projection: { id: 1 } }).toArray();
     const id = makeUniqueSlug(baseSlug, new Set(existing.map((e) => e.id)));
-    const doc: StoredGameDocument = {
-      id,
-      title: input.title,
-      creator: input.creator,
-      genre: input.genre,
-      subgenres: Array.from(new Set([input.genre, ...input.subgenres])),
-      tech: input.tech,
-      rating: 0,
-      reviewCount: 0,
-      sentiment: 'No ratings yet',
-      plays: 0,
-      session: input.session || '5–15 min',
-      released: now.slice(0, 10),
-      featuredHero: false,
-      featuredCarousel: true,
-      spotlight: false,
-      tagline: input.tagline,
-      description: input.description,
-      controls: input.controls,
-      tags: input.tags.length > 0 ? input.tags : [input.genre, input.tech, 'Free'],
-      seoKeywords: [input.title, `${input.title} browser game`, `play ${input.title} online`],
-      playUrl: input.playUrl,
-      coverImage: input.coverImage || '',
-      art: {
-        id,
-        theme: 'space',
-        colors: palettes[input.genre] || ['#181b21', '#272c36', '#111317'],
-        accent: '#6366f1',
-      },
-      status: 'published',
-      isUserSubmitted: true,
-      createdAt: now,
-      updatedAt: now,
-    };
+    const doc = buildNewDoc(id, input);
     await col.insertOne(doc);
     return doc;
   }
 
   const docs = await readLocalDb();
   const id = makeUniqueSlug(baseSlug, new Set(docs.map((d) => d.id)));
-  const doc: StoredGameDocument = {
-    id,
-    title: input.title,
-    creator: input.creator,
-    genre: input.genre,
-    subgenres: Array.from(new Set([input.genre, ...input.subgenres])),
-    tech: input.tech,
-    rating: 0,
-    reviewCount: 0,
-    sentiment: 'No ratings yet',
-    plays: 0,
-    session: input.session || '5–15 min',
-    released: now.slice(0, 10),
-    featuredHero: false,
-    featuredCarousel: true,
-    spotlight: false,
-    tagline: input.tagline,
-    description: input.description,
-    controls: input.controls,
-    tags: input.tags.length > 0 ? input.tags : [input.genre, input.tech, 'Free'],
-    seoKeywords: [input.title, `${input.title} browser game`, `play ${input.title} online`],
-    playUrl: input.playUrl,
-    coverImage: input.coverImage || '',
-    art: {
-      id,
-      theme: 'space',
-      colors: palettes[input.genre] || ['#181b21', '#272c36', '#111317'],
-      accent: '#ff6b35',
-    },
-    status: 'published',
-    isUserSubmitted: true,
-    createdAt: now,
-    updatedAt: now,
-  };
+  const doc = buildNewDoc(id, input);
   await writeLocalDb([doc, ...docs]);
   return doc;
 }
 
 export async function incrementPlayCount(id: string): Promise<StoredGameDocument | null> {
+  const mode = getDbMode();
   const now = new Date().toISOString();
-  if (getDbMode() === 'mongodb') {
+
+  if (mode === 'upstash-redis') {
+    const current = await redisGetOne(id);
+    if (!current) return null;
+    const updated: StoredGameDocument = { ...current, plays: (current.plays || 0) + 1, updatedAt: now };
+    await redisPutOne(updated);
+    return updated;
+  }
+
+  if (mode === 'mongodb') {
     const col = await getMongoCollection();
     const res = await col.findOneAndUpdate(
       { id },
@@ -299,25 +383,36 @@ export async function incrementPlayCount(id: string): Promise<StoredGameDocument
 }
 
 export async function rateGameInDb(id: string, rating: number): Promise<StoredGameDocument | null> {
+  const mode = getDbMode();
   const now = new Date().toISOString();
-  if (getDbMode() === 'mongodb') {
+
+  if (mode === 'upstash-redis') {
+    const current = await redisGetOne(id);
+    if (!current) return null;
+    const count = current.reviewCount || 0;
+    const nextCount = count + 1;
+    const nextAvg = Number((((current.rating * count) + rating) / nextCount).toFixed(2));
+    const updated: StoredGameDocument = {
+      ...current,
+      rating: nextAvg,
+      reviewCount: nextCount,
+      sentiment: computeSentiment(nextAvg),
+      updatedAt: now,
+    };
+    await redisPutOne(updated);
+    return updated;
+  }
+
+  if (mode === 'mongodb') {
     const col = await getMongoCollection();
     const current = await col.findOne({ id });
     if (!current) return null;
     const count = current.reviewCount || 0;
     const nextCount = count + 1;
     const nextAvg = Number((((current.rating * count) + rating) / nextCount).toFixed(2));
-    const sentiment =
-      nextAvg >= 4.7
-        ? 'Overwhelmingly Positive'
-        : nextAvg >= 4.2
-        ? 'Very Positive'
-        : nextAvg >= 3.5
-        ? 'Mostly Positive'
-        : 'Mixed';
     const res = await col.findOneAndUpdate(
       { id },
-      { $set: { rating: nextAvg, reviewCount: nextCount, sentiment, updatedAt: now } },
+      { $set: { rating: nextAvg, reviewCount: nextCount, sentiment: computeSentiment(nextAvg), updatedAt: now } },
       { returnDocument: 'after', projection: { _id: 0 } }
     );
     return (res as StoredGameDocument) || null;
@@ -330,19 +425,11 @@ export async function rateGameInDb(id: string, rating: number): Promise<StoredGa
   const count = current.reviewCount || 0;
   const nextCount = count + 1;
   const nextAvg = Number((((current.rating * count) + rating) / nextCount).toFixed(2));
-  const sentiment =
-    nextAvg >= 4.7
-      ? 'Overwhelmingly Positive'
-      : nextAvg >= 4.2
-      ? 'Very Positive'
-      : nextAvg >= 3.5
-      ? 'Mostly Positive'
-      : 'Mixed';
   docs[idx] = {
     ...current,
     rating: nextAvg,
     reviewCount: nextCount,
-    sentiment,
+    sentiment: computeSentiment(nextAvg),
     updatedAt: now,
   };
   await writeLocalDb(docs);
@@ -350,7 +437,13 @@ export async function rateGameInDb(id: string, rating: number): Promise<StoredGa
 }
 
 export async function deleteGameFromDb(id: string): Promise<boolean> {
-  if (getDbMode() === 'mongodb') {
+  const mode = getDbMode();
+  if (mode === 'upstash-redis') {
+    const removed = await redisCmd<number>(['HDEL', REDIS_HASH_KEY, id]);
+    return removed > 0;
+  }
+
+  if (mode === 'mongodb') {
     const col = await getMongoCollection();
     const res = await col.deleteOne({ id });
     return res.deletedCount > 0;

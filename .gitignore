@@ -22,5 +22,13 @@ next-env.d.ts
 /data/db/
 /data/uploads/
 /promo/_work/
+/promo/_work_9x16/
+/promo/_work_9x16_clean/
+/promo/_work_12s/
+/promo/_work_cinema/
+/promo/_work_multi/
+/videos/
+/promo/*.mp4
+
 
 
