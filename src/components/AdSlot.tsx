@@ -32,37 +32,24 @@ export default function AdSlot({
       window.adsbygoogle.push({});
       pushedRef.current = true;
     } catch {
-      // Ignore AdSense push errors during dev/adblock
+      // Ignore AdSense push errors during adblock
     }
   }, [activeAd]);
 
-  if (activeAd) {
-    return (
-      <div className={`ad-slot ad-slot-${variant}`} aria-label={label}>
-        <span className="ad-slot-label">{label}</span>
-        <ins
-          className="adsbygoogle"
-          style={{ display: 'block', width: '100%' }}
-          data-ad-client={client}
-          data-ad-slot={slotId}
-          data-ad-format={variant === 'rectangle' ? 'rectangle' : 'auto'}
-          data-full-width-responsive="true"
-        />
-      </div>
-    );
-  }
+  // Render nothing when real AdSense credentials are not configured
+  if (!activeAd) return null;
 
-  // Honest, CLS-safe reserved slot until AdSense IDs are added in .env / Vercel
   return (
-    <aside className={`ad-slot ad-slot-${variant} ad-slot-reserved`} aria-label="Reserved advertisement space">
-      <div className="ad-reserved-inner">
-        <span className="ad-slot-badge">AD SPACE</span>
-        <span className="ad-reserved-text">
-          {variant === 'rectangle'
-            ? '300×250 Sponsor / AdSense Slot'
-            : 'Responsive Leaderboard · Connect AdSense or Sponsor'}
-        </span>
-      </div>
-    </aside>
+    <div className={`ad-slot ad-slot-${variant}`} aria-label={label}>
+      <span className="ad-slot-label">{label}</span>
+      <ins
+        className="adsbygoogle"
+        style={{ display: 'block', width: '100%' }}
+        data-ad-client={client}
+        data-ad-slot={slotId}
+        data-ad-format={variant === 'rectangle' ? 'rectangle' : 'auto'}
+        data-full-width-responsive="true"
+      />
+    </div>
   );
 }

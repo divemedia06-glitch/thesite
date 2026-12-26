@@ -29,7 +29,6 @@ type DrawerTab = 'saved' | 'recent';
 const STORAGE_KEYS = {
   saved: 'bgs_next_saved_v1',
   recent: 'bgs_next_recent_v1',
-  custom: 'bgs_next_custom_v1',
 };
 
 function formatPlays(n: number): string {
@@ -48,13 +47,11 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
   const [discoverGenre, setDiscoverGenre] = useState('All');
   const [discoverTech, setDiscoverTech] = useState('All');
   const [discoverSort, setDiscoverSort] = useState<'trending' | 'rating' | 'plays' | 'newest' | 'title'>('trending');
-  const [savedIds, setSavedIds] = useState<string[]>(['sandwake', 'sakura-touge']);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>('saved');
   const [detailGameId, setDetailGameId] = useState<string | null>(null);
-  const [submitOpen, setSubmitOpen] = useState(false);
-  const [submitJson, setSubmitJson] = useState<string | null>(null);
   const [toasts, setToasts] = useState<{ id: number; text: string }[]>([]);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -79,7 +76,6 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
       }
       if (e.key === 'Escape') {
         setDetailGameId(null);
-        setSubmitOpen(false);
         setDrawerOpen(false);
       }
     };
@@ -256,53 +252,6 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
     ],
     []
   );
-
-  const handleAddGameSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const fd = new FormData(form);
-    const title = String(fd.get('title') || '').trim();
-    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `custom-${Date.now()}`;
-    const genre = String(fd.get('genre') || 'Action');
-    const newGame: GameEntry = {
-      id: slug,
-      title,
-      creator: String(fd.get('creator') || 'Community').trim(),
-      genre,
-      subgenres: [genre],
-      tech: String(fd.get('tech') || 'WebGL'),
-      rating: 4.8,
-      reviewCount: 1,
-      sentiment: 'New Addition',
-      plays: 1,
-      session: String(fd.get('session') || '5–10 min').trim(),
-      released: new Date().toISOString().slice(0, 10),
-      tagline: String(fd.get('tagline') || '').trim(),
-      description: String(fd.get('description') || fd.get('tagline') || '').trim(),
-      controls: 'See in-game HUD on launch',
-      tags: String(fd.get('tags') || 'Browser Game, Free')
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean),
-      playUrl: String(fd.get('playUrl') || '').trim(),
-      coverImage: String(fd.get('coverImage') || '').trim(),
-      art: { id: slug, theme: 'space', colors: ['#12263a', '#1b4965', '#2a475e'], accent: '#66c0f4' },
-    };
-
-    setGames((prev) => {
-      const next = [newGame, ...prev];
-      try {
-        const customOnly = next.filter((g) => !INITIAL_GAMES.some((ig) => ig.id === g.id));
-        localStorage.setItem(STORAGE_KEYS.custom, JSON.stringify(customOnly));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-    setSubmitJson(JSON.stringify(newGame, null, 2));
-    form.reset();
-    toast(`Added ${title}`);
-  };
 
   const renderCapsuleCard = (g: GameEntry) => (
     <article key={g.id} className="capsule-card" onClick={() => setDetailGameId(g.id)}>
@@ -947,97 +896,19 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
         </div>
       )}
 
-      {/* ==================== ADD GAME MODAL ==================== */}
-      {submitOpen && (
-        <div className="overlay-backdrop" onClick={() => setSubmitOpen(false)}>
-          <div className="steam-modal form-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-x" onClick={() => setSubmitOpen(false)} aria-label="Close">
-              ✕
-            </button>
-            <h2 style={{ margin: '0 0 4px', fontFamily: 'var(--font-display)', color: '#fff' }}>
-              Add a browser game
-            </h2>
-            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--steam-text-muted)' }}>
-              Adds it to your local store immediately and outputs JSON for <code>src/data/games.ts</code>.
-            </p>
-            <form className="steam-form" onSubmit={handleAddGameSubmit}>
-              <div className="form-2col">
-                <label>
-                  Title
-                  <input type="text" name="title" required placeholder="Game title" />
-                </label>
-                <label>
-                  Host or creator
-                  <input type="text" name="creator" required placeholder="example.com" />
-                </label>
-              </div>
-              <div className="form-2col">
-                <label>
-                  Genre
-                  <select name="genre">
-                    {STORE_GENRES.map((g) => (
-                      <option key={g.name} value={g.name}>
-                        {g.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Engine
-                  <select name="tech">
-                    <option value="WebGL">WebGL</option>
-                    <option value="HTML5">HTML5</option>
-                    <option value="Three.js">Three.js</option>
-                    <option value="WebGPU">WebGPU</option>
-                  </select>
-                </label>
-              </div>
-              <label>
-                Game URL
-                <input type="url" name="playUrl" required placeholder="https://example.com/game" />
-              </label>
-              <label>
-                First-page screenshot path (optional)
-                <input type="text" name="coverImage" placeholder="/screens/my-game.webp" />
-              </label>
-              <label>
-                Short description
-                <input type="text" name="tagline" required placeholder="One-sentence summary" />
-              </label>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 4 }}>
-                <button type="button" className="btn-steam-secondary" onClick={() => setSubmitOpen(false)}>
-                  Cancel
-                </button>
-                <button type="submit" className="btn-steam-play">
-                  Add game
-                </button>
-              </div>
-            </form>
-            {submitJson && (
-              <pre
-                style={{
-                  marginTop: 14,
-                  padding: 10,
-                  background: '#0a1017',
-                  color: '#beee11',
-                  fontSize: 11,
-                  overflowX: 'auto',
-                }}
-              >
-                {submitJson}
-              </pre>
-            )}
-          </div>
-        </div>
-      )}
-
       {/* ==================== LIBRARY DRAWER ==================== */}
       {drawerOpen && (
         <div className="drawer-wrap" onClick={() => setDrawerOpen(false)}>
           <aside className="drawer-box" onClick={(e) => e.stopPropagation()}>
             <div className="drawer-head">
-              <strong style={{ color: '#fff', fontFamily: 'var(--font-display)', fontSize: 16 }}>Library</strong>
-              <button onClick={() => setDrawerOpen(false)} aria-label="Close library">
+              <strong style={{ color: 'var(--ink)', fontFamily: 'var(--font-display)', fontSize: 17 }}>
+                Library
+              </strong>
+              <button
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Close library"
+                style={{ color: 'var(--ink)', fontWeight: 800, fontSize: 16 }}
+              >
                 ✕
               </button>
             </div>
@@ -1056,25 +927,71 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
               </button>
             </div>
             <div className="drawer-list">
+              {drawerTab === 'recent' && recentIds.length > 0 && (
+                <button
+                  className="btn-steam-secondary"
+                  style={{ width: '100%', padding: '6px 10px', fontSize: 12 }}
+                  onClick={() => {
+                    setRecentIds([]);
+                    try {
+                      localStorage.removeItem(STORAGE_KEYS.recent);
+                    } catch {
+                      // ignore
+                    }
+                    toast('Cleared recently played history');
+                  }}
+                >
+                  Clear recently played
+                </button>
+              )}
               {drawerList.length === 0 ? (
-                <p style={{ color: 'var(--steam-text-muted)', padding: 12 }}>
-                  {drawerTab === 'saved' ? 'Save games to find them quickly here.' : 'Games you launch will appear here.'}
+                <p style={{ color: 'var(--ink-muted)', padding: 12, fontSize: 13 }}>
+                  {drawerTab === 'saved'
+                    ? 'Nothing saved yet. Click Save on any game to add it to your browser library.'
+                    : 'No games played yet. Launch any game and it will appear here.'}
                 </p>
               ) : (
                 drawerList.map((g) => (
                   <div key={g.id} className="drawer-item">
                     <img src={imgSrc(g)} alt={g.title} onError={() => markImgFailed(g.id)} />
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ color: '#fff', fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <Link
+                        href={`/games/${g.id}`}
+                        onClick={() => setDrawerOpen(false)}
+                        style={{
+                          color: 'var(--ink)',
+                          fontSize: 13,
+                          fontWeight: 700,
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          display: 'block',
+                        }}
+                      >
                         {g.title}
-                      </div>
-                      <div style={{ fontSize: 11, color: 'var(--steam-text-muted)' }}>
+                      </Link>
+                      <div style={{ fontSize: 11, color: 'var(--ink-muted)' }}>
                         {g.genre}, {g.tech}
                       </div>
                     </div>
-                    <button className="btn-steam-play" style={{ padding: '4px 10px', fontSize: 11.5 }} onClick={(e) => launchGame(g, e)}>
-                      Play
-                    </button>
+                    <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+                      {drawerTab === 'saved' && (
+                        <button
+                          onClick={(e) => toggleSave(g, e)}
+                          aria-label={`Remove ${g.title}`}
+                          style={{ color: 'var(--ink-muted)', fontSize: 13, padding: '4px 6px' }}
+                        >
+                          ✕
+                        </button>
+                      )}
+                      <button
+                        className="btn-steam-play"
+                        style={{ padding: '4px 10px', fontSize: 11.5 }}
+                        onClick={(e) => launchGame(g, e)}
+                      >
+                        Play
+                      </button>
+                    </div>
                   </div>
                 ))
               )}
