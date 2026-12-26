@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     url: absoluteUrl('/'),
     images: [
       {
-        url: absoluteUrl('/screens/sakura-touge.png'),
+        url: absoluteUrl('/screens/sakura-touge.webp'),
         width: 1280,
         height: 720,
         alt: 'Browser Game Store — curated free web games',
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${SITE_NAME} — Play the Best Free Browser Games Online`,
     description: SITE_DESCRIPTION,
-    images: [absoluteUrl('/screens/sakura-touge.png')],
+    images: [absoluteUrl('/screens/sakura-touge.webp')],
   },
 };
 

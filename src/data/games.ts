@@ -77,7 +77,7 @@ export const GAMES: GameEntry[] = [
     tags: ['WebGPU', 'Sand Physics', 'Off-Road', 'Tech Demo'],
     seoKeywords: ['Sand Sim Racing', 'thomasma labs sand sim', 'WebGPU sand physics racing', 'living sand browser game'],
     playUrl: 'https://thomasma-labs.com/experiments/sand-sim-racing/app/',
-    coverImage: '/screens/sand-sim-racing.png',
+    coverImage: '/screens/sand-sim-racing.webp',
     art: { id: 'sand-sim-racing', theme: 'desert', colors: ['#3b240e', '#9a5b1a', '#d97706'], accent: '#c4f041' },
   },
   {
@@ -104,7 +104,7 @@ export const GAMES: GameEntry[] = [
     tags: ['Off-Road', '4x4', 'Mud Physics', 'Driving'],
     seoKeywords: ['Mud Wheels', 'Mud Wheels game', '4x4 off-road browser game', 'mindblown ai mud wheels'],
     playUrl: 'https://mud-wheels.mindblown.ai/',
-    coverImage: '/screens/mud-wheels.png',
+    coverImage: '/screens/mud-wheels.webp',
     art: { id: 'mud-wheels', theme: 'cozy', colors: ['#1b3a2f', '#3d4f3c', '#7c532c'], accent: '#c4f041' },
   },
   {
@@ -131,7 +131,7 @@ export const GAMES: GameEntry[] = [
     tags: ['Downhill MTB', 'Racing', 'Three.js', 'Sports'],
     seoKeywords: ['Downhill MTB Skyline Ridge', 'downhill mountain bike browser game', 'tinygamer downhill mtb', 'Three.js racing game'],
     playUrl: 'https://tinygamer.io/game/downhill-mtb-skyline-ridge',
-    coverImage: '/screens/downhill-mtb.png',
+    coverImage: '/screens/downhill-mtb.webp',
     art: { id: 'downhill-mtb', theme: 'ocean', colors: ['#103747', '#25634d', '#5b4bff'], accent: '#c4f041' },
   },
   {
@@ -158,7 +158,7 @@ export const GAMES: GameEntry[] = [
     tags: ['Sandworm', 'Multiplayer', 'Dune-Inspired', 'Live Game'],
     seoKeywords: ['Arrakeen', 'Sandwake game', 'Arrakeen sandworm game', 'dune browser game', 'play sandworm online'],
     playUrl: 'https://sandwake.apps.grok.bot/',
-    coverImage: '/screens/sandwake.png',
+    coverImage: '/screens/sandwake.webp',
     art: { id: 'sandwake', theme: 'desert', colors: ['#2b1708', '#8c4a14', '#d97706'], accent: '#fbbf24' },
   },
   {
@@ -185,7 +185,7 @@ export const GAMES: GameEntry[] = [
     tags: ['Drift', 'Online Races', 'Weather', '7 Cars'],
     seoKeywords: ['Sakura Touge game', 'touge drift browser game', 'online drift racing game no download', 'cherry blossom drift game'],
     playUrl: 'https://sakura-touge.pages.dev/?v=2',
-    coverImage: '/screens/sakura-touge.png',
+    coverImage: '/screens/sakura-touge.webp',
     art: { id: 'sakura-touge', theme: 'cyber', colors: ['#2a0845', '#831843', '#1e293b'], accent: '#f472b6' },
   },
   {
@@ -212,7 +212,7 @@ export const GAMES: GameEntry[] = [
     tags: ['GT3 Sim', 'Ghost Laps', 'Multiplayer', 'Porsche 992'],
     seoKeywords: ['Open Racer', 'Porsche 992 GT3 R browser simulator', 'Portimao racing sim online', 'free GT3 browser game'],
     playUrl: 'https://open-racer.com/sim',
-    coverImage: '/screens/open-racer.png',
+    coverImage: '/screens/open-racer.webp',
     art: { id: 'open-racer', theme: 'space', colors: ['#0f172a', '#1e3a5f', '#0284c7'], accent: '#38bdf8' },
   },
   {
@@ -238,7 +238,7 @@ export const GAMES: GameEntry[] = [
     tags: ['WebGPU', 'Alpine', 'Speedriding', 'Downhill'],
     seoKeywords: ['Thin Air game', 'WebGPU skiing game', 'alpine speedriding browser game', 'thinair hridya'],
     playUrl: 'https://thinair.hridya.tech/',
-    coverImage: '/screens/thinair.png',
+    coverImage: '/screens/thinair.webp',
     art: { id: 'thinair', theme: 'ocean', colors: ['#0c4a6e', '#0369a1', '#e0f2fe'], accent: '#7dd3fc' },
   },
   {
@@ -264,7 +264,7 @@ export const GAMES: GameEntry[] = [
     tags: ['Chess', '3D Tabletop', 'Campaign', 'Funny'],
     seoKeywords: ['Dirty Horse game', 'chess knight duel WebGL', '3D tabletop chess browser game'],
     playUrl: 'https://dirty-horse.apps.grok.bot/',
-    coverImage: '/screens/dirty-horse.png',
+    coverImage: '/screens/dirty-horse.webp',
     art: { id: 'dirty-horse', theme: 'cozy', colors: ['#1b3a2f', '#3d5a45', '#a86f28'], accent: '#fbbf24' },
   },
   {
@@ -288,7 +288,7 @@ export const GAMES: GameEntry[] = [
     tags: ['Party Brawler', 'Multiplayer', 'Mobile Friendly', 'Dim Sum'],
     seoKeywords: ['Yum Cha Rumble', 'dim sum browser game', 'arcade goldy yum cha', 'online tabletop party game'],
     playUrl: 'https://arcade.goldy.xyz/games/yum-cha-rumble/',
-    coverImage: '/screens/yum-cha-rumble.png',
+    coverImage: '/screens/yum-cha-rumble.webp',
     art: { id: 'yum-cha-rumble', theme: 'cozy', colors: ['#4c1d24', '#9a3412', '#d97706'], accent: '#fde047' },
   },
   {
@@ -311,7 +311,7 @@ export const GAMES: GameEntry[] = [
     tags: ['Rally', 'Classic Car', 'Time Trial', 'Handcrafted'],
     seoKeywords: ['1300Rally', 'Dacia 1300 rally game', 'Romanian rally browser game', 'free rally game online'],
     playUrl: 'https://1300rally.xyz/',
-    coverImage: '/screens/1300rally.png',
+    coverImage: '/screens/1300rally.webp',
     art: { id: '1300rally', theme: 'cozy', colors: ['#1f2937', '#374151', '#b45309'], accent: '#f59e0b' },
   },
   {
@@ -334,7 +334,7 @@ export const GAMES: GameEntry[] = [
     tags: ['Daily Game', 'Trivia', 'Wordplay', 'Quick Play'],
     seoKeywords: ['Krillion game', 'Krillion daily dive', 'one in a krillion game', 'daily trivia browser game'],
     playUrl: 'https://krillion.io/',
-    coverImage: '/screens/krillion.png',
+    coverImage: '/screens/krillion.webp',
     art: { id: 'krillion', theme: 'ocean', colors: ['#062c43', '#054569', '#1e81b0'], accent: '#38bdf8' },
   },
   {
@@ -357,7 +357,7 @@ export const GAMES: GameEntry[] = [
     tags: ['Brawler', 'Arcade', 'Fast-Paced', 'Instant Play'],
     seoKeywords: ['Overtime Brawl', 'overtime brawl vercel', 'browser brawler game online'],
     playUrl: 'https://overtime-brawl.vercel.app/',
-    coverImage: '/screens/overtime-brawl.png',
+    coverImage: '/screens/overtime-brawl.webp',
     art: { id: 'overtime-brawl', theme: 'cyber', colors: ['#1f1147', '#581c87', '#be123c'], accent: '#fb7185' },
   },
   {
@@ -380,7 +380,7 @@ export const GAMES: GameEntry[] = [
     tags: ['First Person', 'Three.js', 'Medieval', 'Cinematic'],
     seoKeywords: ['Through the Slits', 'medieval knight POV battle', 'three.js medieval battle demo', 'skillbay knight'],
     playUrl: 'https://skillbay.dev/demos/medieval-knight-pov-battle/',
-    coverImage: '/screens/medieval-knight-pov.png',
+    coverImage: '/screens/medieval-knight-pov.webp',
     art: { id: 'medieval-knight-pov', theme: 'dungeon', colors: ['#111827', '#292524', '#7c2d12'], accent: '#f97316' },
   },
   {
@@ -403,7 +403,7 @@ export const GAMES: GameEntry[] = [
     tags: ['Bodycam', 'Horror', 'First Person', '3D'],
     seoKeywords: ['Sanatorium bodycam game', 'bodycam horror browser game', 'chirostudio bodycam', 'free WebGL horror game'],
     playUrl: 'https://bodycam.chirostudio.xyz/',
-    coverImage: '/screens/bodycam.png',
+    coverImage: '/screens/bodycam.webp',
     art: { id: 'bodycam', theme: 'dungeon', colors: ['#090d16', '#1f2937', '#3f1d28'], accent: '#94a3b8' },
   },
   {
@@ -426,7 +426,7 @@ export const GAMES: GameEntry[] = [
     tags: ['Rhythm', 'Boat Race', 'Arcade', 'Unique'],
     seoKeywords: ['Jalur game', 'Pacu Jalur browser game', 'Indonesian boat race game', 'sonnylab jalur'],
     playUrl: 'https://jalur.sonnylab.com/',
-    coverImage: '/screens/jalur.png',
+    coverImage: '/screens/jalur.webp',
     art: { id: 'jalur', theme: 'ocean', colors: ['#0e4f5c', '#0b7285', '#155e75'], accent: '#5eead4' },
   },
   {
@@ -449,7 +449,7 @@ export const GAMES: GameEntry[] = [
     tags: ['Underwater', 'Organic', 'Interactive 3D', 'Relaxing'],
     seoKeywords: ['Reef onyro', 'Organic world WebGL', 'interactive underwater 3D browser experience'],
     playUrl: 'https://reef.onyro.com/',
-    coverImage: '/screens/reef.png',
+    coverImage: '/screens/reef.webp',
     art: { id: 'reef', theme: 'ocean', colors: ['#052e3a', '#0f766e', '#115e59'], accent: '#2dd4bf' },
   },
   {
@@ -472,7 +472,7 @@ export const GAMES: GameEntry[] = [
     tags: ['3D Physics', 'Robots', 'Platformer', 'Gauntlet'],
     seoKeywords: ['Motion Lab 3D', 'Pip Racer Frog robot game', 'WebGL robot training hall game'],
     playUrl: 'https://motion-lab-3d.netlify.app/',
-    coverImage: '/screens/motion-lab-3d.png',
+    coverImage: '/screens/motion-lab-3d.webp',
     art: { id: 'motion-lab-3d', theme: 'space', colors: ['#111827', '#1e293b', '#0f766e'], accent: '#4ade80' },
   },
   {
@@ -495,7 +495,7 @@ export const GAMES: GameEntry[] = [
     tags: ['Physics', 'Chaos', 'Indie', 'Quick Play'],
     seoKeywords: ['Wreckchair game', 'wreckchair vercel', 'physics browser game free'],
     playUrl: 'https://wreckchair.vercel.app/',
-    coverImage: '/screens/wreckchair.png',
+    coverImage: '/screens/wreckchair.webp',
     art: { id: 'wreckchair', theme: 'geo', colors: ['#1f2937', '#4c1d95', '#b45309'], accent: '#fbbf24' },
   },
 ];

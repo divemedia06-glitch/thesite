@@ -249,10 +249,10 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
 
   const categoryTiles = useMemo(
     () => [
-      { label: 'RACING', genre: 'Racing', img: '/screens/sakura-touge.png', tint: 'linear-gradient(0deg, rgba(168,28,88,0.86), rgba(168,28,88,0.1))' },
-      { label: 'ACTION', genre: 'Action', img: '/screens/medieval-knight-pov.png', tint: 'linear-gradient(0deg, rgba(24,78,136,0.88), rgba(24,78,136,0.12))' },
-      { label: 'ARCADE', genre: 'Arcade', img: '/screens/yum-cha-rumble.png', tint: 'linear-gradient(0deg, rgba(154,82,12,0.88), rgba(154,82,12,0.1))' },
-      { label: 'PUZZLE', genre: 'Puzzle', img: '/screens/krillion.png', tint: 'linear-gradient(0deg, rgba(14,104,122,0.88), rgba(14,104,122,0.12))' },
+      { label: 'RACING', genre: 'Racing', img: '/screens/sakura-touge.webp', tint: 'linear-gradient(0deg, rgba(168,28,88,0.86), rgba(168,28,88,0.1))' },
+      { label: 'ACTION', genre: 'Action', img: '/screens/medieval-knight-pov.webp', tint: 'linear-gradient(0deg, rgba(24,78,136,0.88), rgba(24,78,136,0.12))' },
+      { label: 'ARCADE', genre: 'Arcade', img: '/screens/yum-cha-rumble.webp', tint: 'linear-gradient(0deg, rgba(154,82,12,0.88), rgba(154,82,12,0.1))' },
+      { label: 'PUZZLE', genre: 'Puzzle', img: '/screens/krillion.webp', tint: 'linear-gradient(0deg, rgba(14,104,122,0.88), rgba(14,104,122,0.12))' },
     ],
     []
   );
@@ -998,7 +998,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
               </label>
               <label>
                 First-page screenshot path (optional)
-                <input type="text" name="coverImage" placeholder="/screens/my-game.png" />
+                <input type="text" name="coverImage" placeholder="/screens/my-game.webp" />
               </label>
               <label>
                 Short description

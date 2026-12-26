@@ -7,7 +7,7 @@ import AdSlot from '@/components/AdSlot';
 import { BrandLogo } from '@/components/PixelIcons';
 import { SITE_NAME, absoluteUrl, buildGameListJsonLd } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 const ENGINE_META: Record<
   string,

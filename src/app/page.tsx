@@ -2,7 +2,7 @@ import StorefrontApp from '@/components/StorefrontApp';
 import { listGamesFromDb } from '@/lib/db';
 import { SITE_NAME, buildGameListJsonLd, buildWebsiteJsonLd } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function HomePage() {
   const games = await listGamesFromDb();
