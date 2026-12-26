@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   CURATED_COLLECTIONS,
   GAMES as INITIAL_GAMES,
@@ -8,6 +9,8 @@ import {
   type GameEntry,
 } from '@/data/games';
 import { createFallbackCover } from '@/lib/art';
+import { slugifyGenre } from '@/lib/seo';
+import AdSlot from '@/components/AdSlot';
 
 type StoreView = 'store' | 'discover' | 'charts' | 'collections';
 type CatalogTab = 'trending' | 'topRated' | 'newReleases' | 'multiplayer' | 'quickPlay';
@@ -25,8 +28,8 @@ function formatPlays(n: number): string {
   return String(n);
 }
 
-export default function StorefrontApp() {
-  const [games, setGames] = useState<GameEntry[]>(INITIAL_GAMES);
+export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initialGames?: GameEntry[] }) {
+  const [games, setGames] = useState<GameEntry[]>(initialGames);
   const [view, setView] = useState<StoreView>('store');
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const [activeTab, setActiveTab] = useState<CatalogTab>('trending');
@@ -52,13 +55,6 @@ export default function StorefrontApp() {
       if (s) setSavedIds(JSON.parse(s));
       const r = localStorage.getItem(STORAGE_KEYS.recent);
       if (r) setRecentIds(JSON.parse(r));
-      const c = localStorage.getItem(STORAGE_KEYS.custom);
-      if (c) {
-        const parsed = JSON.parse(c) as GameEntry[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setGames([...parsed, ...INITIAL_GAMES]);
-        }
-      }
     } catch {
       // ignore storage errors
     }
@@ -142,6 +138,19 @@ export default function StorefrontApp() {
     if (game.playUrl) {
       window.open(game.playUrl, '_blank', 'noopener,noreferrer');
       toast(`Launched ${game.title}`);
+      // Persist play count in NoSQL backend
+      fetch(`/api/games/${encodeURIComponent(game.id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'play' }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data?.game) {
+            setGames((prev) => prev.map((item) => (item.id === game.id ? data.game : item)));
+          }
+        })
+        .catch(() => {});
     }
   };
 
@@ -347,71 +356,38 @@ export default function StorefrontApp() {
           </div>
 
           <div className="global-actions">
-            <button className="action-install-btn" onClick={() => { setSubmitJson(null); setSubmitOpen(true); }}>
-              + Add game
-            </button>
+            <label className="steam-search" aria-label="Search games">
+              <input
+                ref={searchRef}
+                type="search"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  if (view !== 'discover' && e.target.value.trim().length > 0) {
+                    setView('discover');
+                  }
+                }}
+                placeholder="Search games..."
+              />
+              <span className="steam-search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                  <circle cx="11" cy="11" r="7" />
+                  <line x1="21" y1="21" x2="16.2" y2="16.2" />
+                </svg>
+              </span>
+            </label>
             <button className="action-library-btn" onClick={() => setDrawerOpen(true)}>
               <span className="hide-xs">Library</span>
-              <span className="lib-count">({savedIds.length})</span>
+              <span className="lib-count">{savedIds.length}</span>
             </button>
+            <Link href="/submit" className="action-install-btn" style={{ textDecoration: 'none' }}>
+              + Add game
+            </Link>
           </div>
         </div>
       </header>
 
-      {/* ==================== CLASSIC BLUE STORE SUB-NAV RIBBON ==================== */}
-      <div className="page-wrap store-ribbon-wrap">
-        <div className="store-ribbon">
-          <div className="ribbon-links">
-            <button className={`ribbon-btn ${view === 'store' ? 'active' : ''}`} onClick={() => setView('store')}>
-              Your Store
-            </button>
-            <button
-              className={`ribbon-btn ${view === 'discover' && discoverGenre === 'All' ? 'active' : ''}`}
-              onClick={() => openGenre('All')}
-            >
-              New &amp; Noteworthy
-            </button>
-            <button className="ribbon-btn" onClick={() => openGenre('Racing')}>
-              Racing
-            </button>
-            <button className="ribbon-btn" onClick={() => openGenre('Action')}>
-              Action
-            </button>
-            <button className="ribbon-btn" onClick={() => openGenre('Multiplayer')}>
-              Multiplayer
-            </button>
-            <button className="ribbon-btn" onClick={() => openGenre('Arcade')}>
-              Arcade
-            </button>
-            <button className="ribbon-btn" onClick={() => setView('charts')}>
-              Top Played
-            </button>
-          </div>
-
-          <label className="steam-search" aria-label="Search the store">
-            <input
-              ref={searchRef}
-              type="search"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                if (view !== 'discover' && e.target.value.trim().length > 0) {
-                  setView('discover');
-                }
-              }}
-              placeholder="search the store"
-            />
-            <span className="steam-search-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
-                <circle cx="11" cy="11" r="7" />
-                <line x1="21" y1="21" x2="16.2" y2="16.2" />
-              </svg>
-            </span>
-          </label>
-        </div>
-      </div>
-
-      {/* ==================== MAIN SHELL WITH STEAM LEFT GUTTER ==================== */}
+      {/* ==================== MAIN SHELL WITH SLIM SIDEBAR ==================== */}
       <div className="page-wrap store-shell">
         <aside className="gutter-rail" aria-label="Store categories">
           <div className="gutter-group">
@@ -568,6 +544,12 @@ export default function StorefrontApp() {
                 <div className="capsule-deck">{spotlightDeck.map(renderCapsuleCard)}</div>
               </section>
 
+              {/* Tasteful CLS-safe leaderboard ad slot */}
+              <AdSlot
+                variant="leaderboard"
+                slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_LEADERBOARD}
+              />
+
               {/* 3. Browse by Category */}
               <section>
                 <div className="steam-section-head">
@@ -631,7 +613,7 @@ export default function StorefrontApp() {
                           <span style={{ fontWeight: 700, color: previewGame?.id === g.id ? '#1b4710' : '#beee11' }}>
                             Free
                           </span>
-                          <span>{formatPlays(g.plays)} plays</span>
+                          <span>{g.plays === 0 ? '0 plays' : `${formatPlays(g.plays)} plays`}</span>
                         </div>
                       </div>
                     ))}
@@ -641,9 +623,11 @@ export default function StorefrontApp() {
                     <aside className="steam-hover-panel">
                       <h3 className="hover-panel-title">{previewGame.title}</h3>
                       <div className="hover-review-box">
-                        Overall player rating:
+                        Player rating:
                         <strong>
-                          {previewGame.sentiment} ({previewGame.reviewCount.toLocaleString()})
+                          {previewGame.reviewCount > 0
+                            ? `${previewGame.rating.toFixed(1)} / 5 (${previewGame.reviewCount.toLocaleString()} ${previewGame.reviewCount === 1 ? 'rating' : 'ratings'})`
+                            : 'No ratings yet'}
                         </strong>
                       </div>
                       <div className="hover-tag-row">
@@ -668,16 +652,43 @@ export default function StorefrontApp() {
                         >
                           Play game
                         </button>
-                        <button
+                        <Link
+                          href={`/games/${previewGame.id}`}
                           className="btn-steam-secondary"
-                          style={{ background: '#263645', color: '#fff' }}
-                          onClick={() => setDetailGameId(previewGame.id)}
+                          style={{ textDecoration: 'none' }}
                         >
                           Details
-                        </button>
+                        </Link>
                       </div>
                     </aside>
                   )}
+                </div>
+              </section>
+
+              {/* 5. Helpful SEO Guide & FAQ for "browser games" queries */}
+              <section className="seo-section" style={{ marginTop: 8 }}>
+                <h2 className="steam-section-title">About Browser Game Store</h2>
+                <p className="seo-prose">
+                  Browser Game Store curates free browser games made by independent creators across the web.
+                  Every title launches directly in your tab with no downloads or installers — from drift
+                  racers and multiplayer brawlers to Three.js, WebGL, HTML5, and next-gen WebGPU experiments.
+                </p>
+                <div className="seo-faq-list" style={{ marginTop: 14 }}>
+                  <div className="seo-faq-item">
+                    <h3>What are browser games?</h3>
+                    <p>
+                      Browser games are video games that run directly inside your web browser using technologies
+                      like WebGL, WebGPU, Three.js, and HTML5. You just click Play — no downloads, accounts, or
+                      installers required.
+                    </p>
+                  </div>
+                  <div className="seo-faq-item">
+                    <h3>Can I submit my own free browser game?</h3>
+                    <p>
+                      Yes. Use the <Link href="/submit" style={{ color: 'var(--mint)' }}>Submit a game</Link> page
+                      to upload a 16:9 screenshot (max 2 MB) and publish your browser game directly to the catalog.
+                    </p>
+                  </div>
                 </div>
               </section>
             </>
@@ -795,15 +806,49 @@ export default function StorefrontApp() {
         </main>
       </div>
 
-      {/* ==================== FOOTER ==================== */}
+      {/* ==================== FOOTER WITH CRAWLABLE SEO DIRECTORY ==================== */}
       <footer className="steam-footer">
-        <div className="page-wrap steam-footer-inner">
-          <div>
-            <strong style={{ color: '#c6d4df' }}>Browser Game Store</strong> — Curated browser games from creators
-            across the internet.
+        <div className="page-wrap">
+          <div className="seo-footer-directory">
+            <div>
+              <h3>Browse Genres</h3>
+              <div className="seo-footer-links">
+                {STORE_GENRES.map((g) => (
+                  <Link key={g.name} href={`/genres/${slugifyGenre(g.name)}`}>
+                    {g.name} games
+                  </Link>
+                ))}
+              </div>
+              <h3 style={{ marginTop: 16 }}>By Engine</h3>
+              <div className="seo-footer-links">
+                <Link href="/engines/webgl">WebGL browser games</Link>
+                <Link href="/engines/html5">HTML5 browser games</Link>
+                <Link href="/engines/three-js">Three.js browser games</Link>
+                <Link href="/engines/webgpu">WebGPU browser games</Link>
+              </div>
+            </div>
+            <div>
+              <h3>All Free Browser Games</h3>
+              <div className="seo-footer-links seo-footer-games">
+                {games.map((g) => (
+                  <Link key={g.id} href={`/games/${g.id}`}>
+                    {g.title}
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
-          <div>
-            {games.length} live games listed · Add more in <code>src/data/games.ts</code>
+
+          <div className="steam-footer-inner" style={{ paddingTop: 20, marginTop: 22, borderTop: '1px solid var(--border)' }}>
+            <div>
+              <strong style={{ color: 'var(--text)' }}>Browser Game Store</strong> — {games.length} live games listed.
+            </div>
+            <div className="terminalabs-credit">
+              made by <strong>terminaLABS</strong> ·{' '}
+              <a href="https://terminalabs.live" target="_blank" rel="noopener noreferrer">
+                terminalabs.live
+              </a>
+            </div>
           </div>
         </div>
       </footer>
@@ -854,6 +899,13 @@ export default function StorefrontApp() {
                 >
                   {savedIds.includes(detailGame.id) ? 'Saved in Library' : 'Save to Library'}
                 </button>
+                <Link
+                  href={`/games/${detailGame.id}`}
+                  className="btn-steam-secondary"
+                  style={{ width: '100%', textAlign: 'center', textDecoration: 'none', display: 'block' }}
+                >
+                  Open full game page
+                </Link>
                 <div className="detail-kv">
                   <span>Host</span>
                   <strong>{detailGame.creator}</strong>
@@ -864,15 +916,19 @@ export default function StorefrontApp() {
                 </div>
                 <div className="detail-kv">
                   <span>Rating</span>
-                  <strong style={{ color: 'var(--steam-blue)' }}>{detailGame.sentiment}</strong>
+                  <strong style={{ color: detailGame.reviewCount > 0 ? 'var(--mint)' : 'var(--text-muted)' }}>
+                    {detailGame.reviewCount > 0
+                      ? `${detailGame.rating.toFixed(1)} / 5 (${detailGame.reviewCount})`
+                      : 'No ratings yet'}
+                  </strong>
                 </div>
                 <div className="detail-kv">
                   <span>Plays</span>
-                  <strong>{formatPlays(detailGame.plays)}</strong>
+                  <strong>{detailGame.plays.toLocaleString()}</strong>
                 </div>
-                <div className="detail-kv" style={{ border: 'none', paddingBottom: 0 }}>
-                  <span>Session</span>
-                  <strong>{detailGame.session}</strong>
+                <div className="detail-kv">
+                  <span>Added</span>
+                  <strong>{detailGame.released}</strong>
                 </div>
               </div>
             </div>

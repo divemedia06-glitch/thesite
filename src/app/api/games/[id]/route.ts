@@ -1,0 +1,66 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { deleteGameFromDb, getGameFromDb, incrementPlayCount, rateGameInDb } from '@/lib/db';
+import { patchGameSchema } from '@/lib/validation';
+
+export const dynamic = 'force-dynamic';
+
+interface Context {
+  params: Promise<{ id: string }>;
+}
+
+export async function GET(_req: NextRequest, context: Context) {
+  try {
+    const { id } = await context.params;
+    const game = await getGameFromDb(id);
+    if (!game) {
+      return NextResponse.json({ error: 'Game not found' }, { status: 404 });
+    }
+    return NextResponse.json({ game });
+  } catch (err) {
+    console.error('GET /api/games/[id] failed:', err);
+    return NextResponse.json({ error: 'Failed to fetch game' }, { status: 500 });
+  }
+}
+
+export async function PATCH(req: NextRequest, context: Context) {
+  try {
+    const { id } = await context.params;
+    const body = await req.json();
+    const parsed = patchGameSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid update payload' }, { status: 400 });
+    }
+
+    let updated = null;
+    if (parsed.data.action === 'play') {
+      updated = await incrementPlayCount(id);
+    } else if (parsed.data.action === 'rate') {
+      if (typeof parsed.data.rating !== 'number') {
+        return NextResponse.json({ error: 'Rating between 1 and 5 is required' }, { status: 400 });
+      }
+      updated = await rateGameInDb(id, parsed.data.rating);
+    }
+
+    if (!updated) {
+      return NextResponse.json({ error: 'Game not found' }, { status: 404 });
+    }
+    return NextResponse.json({ game: updated });
+  } catch (err) {
+    console.error('PATCH /api/games/[id] failed:', err);
+    return NextResponse.json({ error: 'Failed to update game' }, { status: 500 });
+  }
+}
+
+export async function DELETE(_req: NextRequest, context: Context) {
+  try {
+    const { id } = await context.params;
+    const deleted = await deleteGameFromDb(id);
+    if (!deleted) {
+      return NextResponse.json({ error: 'Game not found' }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true, id });
+  } catch (err) {
+    console.error('DELETE /api/games/[id] failed:', err);
+    return NextResponse.json({ error: 'Failed to delete game' }, { status: 500 });
+  }
+}

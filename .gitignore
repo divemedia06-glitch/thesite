@@ -17,3 +17,8 @@
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Runtime local NoSQL DB & uploaded images
+/data/db/
+/data/uploads/
+
