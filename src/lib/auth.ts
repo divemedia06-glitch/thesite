@@ -3,6 +3,7 @@ import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
 import { cookies } from 'next/headers';
+import { MongoClient } from 'mongodb';
 import { z } from 'zod';
 
 export interface UserRecord {
@@ -33,6 +34,7 @@ const LOCAL_USERS_FILE = path.join(LOCAL_USERS_DIR, 'users.json');
 const globalForAuth = globalThis as typeof globalThis & {
   __bgsMemoryUsers?: UserRecord[];
   __bgsDevSecret?: string;
+  __bgsAuthMongoClient?: Promise<MongoClient>;
 };
 
 export const registerSchema = z.object({
@@ -57,16 +59,85 @@ export const loginSchema = z.object({
 });
 
 function getSessionSecret(): string {
-  if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16) {
-    return process.env.SESSION_SECRET;
+  const configured = process.env.SESSION_SECRET;
+  if (configured && configured.length >= 16) {
+    return configured;
+  }
+  const redisFallback = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  if (redisFallback && redisFallback.length >= 16) {
+    if (!globalForAuth.__bgsDevSecret) {
+      globalForAuth.__bgsDevSecret = crypto.createHash('sha256').update(redisFallback).digest('hex');
+    }
+    return globalForAuth.__bgsDevSecret;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'Missing SESSION_SECRET (min 16 chars) in production. Set SESSION_SECRET in your environment variables.'
+    );
   }
   if (!globalForAuth.__bgsDevSecret) {
-    globalForAuth.__bgsDevSecret = crypto
-      .createHash('sha256')
-      .update(process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || 'bgs-local-session-secret-v1')
-      .digest('hex');
+    globalForAuth.__bgsDevSecret = crypto.randomBytes(32).toString('hex');
   }
   return globalForAuth.__bgsDevSecret;
+}
+
+function getAdminEmails(): Set<string> {
+  const raw = process.env.ADMIN_EMAILS || '';
+  return new Set(
+    raw
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean)
+  );
+}
+
+export function isAdminUser(user: PublicUser | null | undefined): boolean {
+  if (!user?.email) return false;
+  const admins = getAdminEmails();
+  return admins.has(user.email.trim().toLowerCase());
+}
+
+export function isValidAdminKeyHeader(req: Request): boolean {
+  const configured = process.env.ADMIN_KEY;
+  if (!configured || configured.length < 16) return false;
+  const bearer = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '').trim() || '';
+  const custom = req.headers.get('x-admin-key')?.trim() || '';
+  const provided = bearer || custom;
+  if (!provided) return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(configured);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+export async function getAdminAuthStatus(req?: Request): Promise<{
+  ok: boolean;
+  status: 200 | 401 | 403;
+  user: PublicUser | null;
+}> {
+  if (req && isValidAdminKeyHeader(req)) {
+    return { ok: true, status: 200, user: null };
+  }
+  const user = await getSessionUser();
+  if (!user) {
+    return { ok: false, status: 401, user: null };
+  }
+  if (!isAdminUser(user)) {
+    return { ok: false, status: 403, user };
+  }
+  return { ok: true, status: 200, user };
+}
+
+async function getMongoUsersCollection() {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) return null;
+  const dbName = process.env.MONGODB_DB || 'browsergamestore';
+  if (!globalForAuth.__bgsAuthMongoClient) {
+    globalForAuth.__bgsAuthMongoClient = new MongoClient(uri).connect();
+  }
+  const client = await globalForAuth.__bgsAuthMongoClient;
+  const col = client.db(dbName).collection<UserRecord>('users');
+  await col.createIndex({ email: 1 }, { unique: true }).catch(() => {});
+  return col;
 }
 
 function getRedisCreds(): { url: string; token: string } | null {
@@ -211,6 +282,11 @@ export async function findUserByEmail(email: string): Promise<UserRecord | null>
     const raw = await redisCmd<string | null>(['HGET', REDIS_USERS_HASH, normalized]);
     return raw ? (JSON.parse(raw) as UserRecord) : null;
   }
+  const mongoCol = await getMongoUsersCollection();
+  if (mongoCol) {
+    const doc = await mongoCol.findOne({ email: normalized }, { projection: { _id: 0 } });
+    return (doc as UserRecord) || null;
+  }
   const users = await readLocalUsers();
   return users.find((u) => u.email === normalized) ?? null;
 }
@@ -233,6 +309,12 @@ export async function createUser(
 
   if (getRedisCreds()) {
     await redisCmd(['HSET', REDIS_USERS_HASH, normalized, JSON.stringify(record)]);
+    return record;
+  }
+
+  const mongoCol = await getMongoUsersCollection();
+  if (mongoCol) {
+    await mongoCol.insertOne(record);
     return record;
   }
 

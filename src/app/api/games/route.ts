@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/auth';
-import { createGameInDb, findDuplicateGame, getDbMode, listGamesFromDb } from '@/lib/db';
+import { createGameInDb, findDuplicateGame, getDbMode, listGamesFromDb, toPublicGame } from '@/lib/db';
 import { checkRateLimit, rateLimitResponse } from '@/lib/rateLimit';
 import { createGameSchema } from '@/lib/validation';
 
@@ -15,11 +15,18 @@ export async function GET(req: NextRequest) {
       q: sp.get('q') ?? undefined,
       sort: sp.get('sort') ?? undefined,
     });
-    return NextResponse.json({
-      games,
-      total: games.length,
-      db: getDbMode(),
-    });
+    return NextResponse.json(
+      {
+        games: games.map(toPublicGame),
+        total: games.length,
+        db: getDbMode(),
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+        },
+      }
+    );
   } catch (err) {
     console.error('GET /api/games failed:', err);
     return NextResponse.json({ error: 'Failed to load games from database' }, { status: 500 });
@@ -69,7 +76,7 @@ export async function POST(req: NextRequest) {
     const created = await createGameInDb(parsed.data, { id: user.id, email: user.email });
     return NextResponse.json(
       {
-        game: created,
+        game: toPublicGame(created),
         message: 'Your game has been submitted and will be live after verification.',
       },
       { status: 201 }

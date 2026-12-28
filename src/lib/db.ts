@@ -15,6 +15,18 @@ export interface StoredGameDocument extends GameEntry {
   submittedByEmail?: string;
 }
 
+/**
+ * Strip private submitter metadata (emails, internal user IDs) before
+ * returning game objects from public API endpoints.
+ */
+export function toPublicGame(doc: StoredGameDocument): Omit<
+  StoredGameDocument,
+  'submittedByEmail' | 'submittedByUserId'
+> {
+  const { submittedByEmail: _email, submittedByUserId: _uid, ...safe } = doc;
+  return safe;
+}
+
 export type DbMode = 'upstash-redis' | 'mongodb' | 'local-nosql';
 
 const REDIS_HASH_KEY = 'bgs:games';
@@ -527,4 +539,56 @@ export async function deleteGameFromDb(id: string): Promise<boolean> {
   if (filtered.length === docs.length) return false;
   await writeLocalDb(filtered);
   return true;
+}
+
+export async function listPendingGamesFromDb(): Promise<StoredGameDocument[]> {
+  const mode = getDbMode();
+  if (mode === 'upstash-redis') {
+    const docs = await redisGetAll();
+    return docs
+      .filter((g) => g.status === 'pending')
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+  if (mode === 'mongodb') {
+    const col = await getMongoCollection();
+    const docs = await col
+      .find({ status: 'pending' }, { projection: { _id: 0 } })
+      .sort({ createdAt: -1 })
+      .toArray();
+    return docs as StoredGameDocument[];
+  }
+  const docs = await readLocalDb();
+  return docs
+    .filter((g) => g.status === 'pending')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function approveGameInDb(id: string): Promise<StoredGameDocument | null> {
+  const mode = getDbMode();
+  const now = new Date().toISOString();
+
+  if (mode === 'upstash-redis') {
+    const current = await redisGetOne(id);
+    if (!current) return null;
+    const updated: StoredGameDocument = { ...current, status: 'published', updatedAt: now };
+    await redisPutOne(updated);
+    return updated;
+  }
+
+  if (mode === 'mongodb') {
+    const col = await getMongoCollection();
+    const res = await col.findOneAndUpdate(
+      { id },
+      { $set: { status: 'published', updatedAt: now } },
+      { returnDocument: 'after', projection: { _id: 0 } }
+    );
+    return (res as StoredGameDocument) || null;
+  }
+
+  const docs = await readLocalDb();
+  const idx = docs.findIndex((g) => g.id === id);
+  if (idx === -1) return null;
+  docs[idx] = { ...docs[idx], status: 'published', updatedAt: now };
+  await writeLocalDb(docs);
+  return docs[idx];
 }

@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { deleteGameFromDb, getGameFromDb, incrementPlayCount, rateGameInDb } from '@/lib/db';
+import { getAdminAuthStatus } from '@/lib/auth';
+import {
+  deleteGameFromDb,
+  getGameFromDb,
+  incrementPlayCount,
+  rateGameInDb,
+  toPublicGame,
+} from '@/lib/db';
 import { checkRateLimit, rateLimitResponse } from '@/lib/rateLimit';
 import { patchGameSchema } from '@/lib/validation';
 
@@ -16,7 +23,10 @@ export async function GET(_req: NextRequest, context: Context) {
     if (!game) {
       return NextResponse.json({ error: 'Game not found' }, { status: 404 });
     }
-    return NextResponse.json({ game });
+    return NextResponse.json(
+      { game: toPublicGame(game) },
+      { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } }
+    );
   } catch (err) {
     console.error('GET /api/games/[id] failed:', err);
     return NextResponse.json({ error: 'Failed to fetch game' }, { status: 500 });
@@ -48,14 +58,22 @@ export async function PATCH(req: NextRequest, context: Context) {
     if (!updated) {
       return NextResponse.json({ error: 'Game not found' }, { status: 404 });
     }
-    return NextResponse.json({ game: updated });
+    return NextResponse.json({ game: toPublicGame(updated) });
   } catch (err) {
     console.error('PATCH /api/games/[id] failed:', err);
     return NextResponse.json({ error: 'Failed to update game' }, { status: 500 });
   }
 }
 
-export async function DELETE(_req: NextRequest, context: Context) {
+export async function DELETE(req: NextRequest, context: Context) {
+  const auth = await getAdminAuthStatus(req);
+  if (!auth.ok) {
+    return NextResponse.json(
+      { error: auth.status === 401 ? 'Authentication required' : 'Admin access required' },
+      { status: auth.status }
+    );
+  }
+
   try {
     const { id } = await context.params;
     const deleted = await deleteGameFromDb(id);
