@@ -35,7 +35,7 @@ const ENGINE_META: Record<
     tech: 'WebGPU',
     title: 'Best Free WebGPU Browser Games Online (Next-Gen Web 3D)',
     heading: 'Free WebGPU Browser Games',
-    desc: 'Experience next-generation WebGPU browser games delivering desktop-class lighting and speed right inside your tab.',
+    desc: 'Free WebGPU games you can play in your browser.',
   },
   webassembly: {
     tech: 'WebAssembly',

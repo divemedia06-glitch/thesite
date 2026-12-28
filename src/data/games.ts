@@ -838,7 +838,7 @@ export const GAMES: GameEntry[] = [
     released: '2026-12-18',
     tagline: 'Fast, chaotic overtime arena action playable straight from your browser tab.',
     description:
-      'Jump into Overtime Brawl directly in the browser — quick rounds, punchy arcade combat, and zero downloads.',
+      'Play Overtime Brawl in your browser — quick rounds and punchy arcade combat.',
     controls: 'See in-game prompt on launch',
     tags: ['Brawler', 'Arcade', 'Fast-Paced', 'Instant Play'],
     seoKeywords: ['Overtime Brawl', 'overtime brawl vercel', 'browser brawler game online'],
@@ -976,7 +976,7 @@ export const GAMES: GameEntry[] = [
     released: '2026-12-12',
     tagline: 'Chaotic physics-powered fun running right inside your browser tab.',
     description:
-      'Jump straight into Wreckchair with zero downloads — quick physics-driven rounds built for instant replayability.',
+      'Play Wreckchair — quick physics-driven rounds built for instant replayability.',
     controls: 'Keyboard / Mouse — see in-game HUD',
     tags: ['Physics', 'Chaos', 'Indie', 'Quick Play'],
     seoKeywords: ['Wreckchair game', 'wreckchair vercel', 'physics browser game free'],
@@ -990,7 +990,7 @@ export const CURATED_COLLECTIONS: CuratedCollection[] = [
   {
     id: 'editors-live-picks',
     title: 'Start Here: Top Live Finds',
-    subtitle: 'Handpicked browser games pushing WebGL, Three.js, and WebGPU right now.',
+    subtitle: 'Our favorite 3D games.',
     gameIds: ['sandwake', 'sakura-touge', 'open-racer', 'thinair'],
   },
   {

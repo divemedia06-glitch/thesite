@@ -134,7 +134,7 @@ export default function GameStatsActions({
 
       <div style={{ paddingTop: 2 }}>
         <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginBottom: 6 }}>
-          {voted ? sentiment : 'Rate this game (saved to DB)'}
+          {voted ? sentiment : 'Rate this game'}
         </div>
         <div style={{ display: 'flex', gap: 5 }}>
           {[1, 2, 3, 4, 5].map((star) => (

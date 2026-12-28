@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const file = formData.get('file');
     if (!(file instanceof File)) {
-      return NextResponse.json({ error: 'No image file provided (field name: "file").' }, { status: 400 });
+      return NextResponse.json({ error: 'Please choose an image.' }, { status: 400 });
     }
 
     if (file.size === 0) {
@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
     }
     if (code === 'INVALID_IMAGE_FORMAT') {
       return NextResponse.json(
-        { error: 'Invalid image file signature. Upload a real PNG, JPEG, or WebP image.' },
+        { error: 'Please upload a PNG, JPEG or WebP image.' },
         { status: 400 }
       );
     }

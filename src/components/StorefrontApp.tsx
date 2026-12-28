@@ -420,7 +420,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                 className={`gutter-link ${view === 'collections' ? 'active' : ''}`}
                 onClick={() => setView('collections')}
               >
-                Curated Collections
+                Collections
               </button>
               <button className="gutter-link" onClick={() => setDrawerOpen(true)}>
                 Saved Library ({savedIds.length})
@@ -475,9 +475,6 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                   <h1 className="steam-section-title">
                     <PixelSparkle size={18} /> Featured &amp; Recommended
                   </h1>
-                  <span style={{ fontSize: 12.5, color: 'var(--ink-muted)' }}>
-                    Real first-page previews
-                  </span>
                 </div>
 
                 <div className="featured-stage">
@@ -557,7 +554,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
               <section>
                 <div className="steam-section-head">
                   <h2 className="steam-section-title">
-                    <PixelTrophy size={18} /> Curated Spotlights
+                    <PixelTrophy size={18} /> Spotlight
                   </h2>
                   <button className="steam-more-btn" onClick={() => setView('collections')}>
                     View all
@@ -737,7 +734,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                 <div>
                   <h1 className="page-heading">Discover browser games</h1>
                   <p className="page-sub">
-                    Showing {filteredCatalog.length} of {games.length} curated games with first-page screenshots.
+                    Showing {filteredCatalog.length} of {games.length} games.
                   </p>
                 </div>
                 <select
@@ -820,8 +817,8 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
           {view === 'collections' && (
             <section style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
               <div>
-                <h1 className="page-heading">Curated Collections</h1>
-                <p className="page-sub">Hand-grouped playlists from the catalog.</p>
+                <h1 className="page-heading">Collections</h1>
+                <p className="page-sub">Games grouped by theme.</p>
               </div>
               {CURATED_COLLECTIONS.map((col) => {
                 const list = col.gameIds

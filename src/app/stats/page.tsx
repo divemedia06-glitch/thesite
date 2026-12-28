@@ -49,7 +49,6 @@ export default async function StatsPage({
     <main className="stats-page">
       <header className="stats-header">
         <div>
-          <span className="stats-badge">Storage: {stats.mode}</span>
           <h1 className="stats-title">Visit Stats</h1>
           <p className="stats-muted">
             Privacy-friendly anonymous visits counted from visitors who accepted cookies.

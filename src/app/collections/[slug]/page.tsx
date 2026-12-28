@@ -43,7 +43,7 @@ const SEO_COLLECTIONS: Record<string, CollectionSeoDef> = {
     title: 'Best Free 3D Browser Games (WebGL, Three.js & WebGPU)',
     heading: 'Best Free 3D Browser Games',
     description:
-      'Play stunning free 3D browser games powered by WebGL, Three.js, and WebGPU — zero downloads required.',
+      'Free 3D browser games.',
     intro:
       'Modern browsers can render full 3D worlds, realistic mud and sand physics, and atmospheric first-person scenes right inside a single tab.',
     keywords: ['3d browser games', 'best webgl games', 'three.js games', 'webgpu games online'],

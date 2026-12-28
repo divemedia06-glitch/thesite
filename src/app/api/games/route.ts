@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
     );
   } catch (err) {
     console.error('GET /api/games failed:', err);
-    return NextResponse.json({ error: 'Failed to load games from database' }, { status: 500 });
+    return NextResponse.json({ error: "Couldn't load games. Please try again." }, { status: 500 });
   }
 }
 

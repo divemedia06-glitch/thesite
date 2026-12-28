@@ -238,7 +238,7 @@ export default function SubmitGameForm() {
               onChange={(e) => handleFile(e.target.files?.[0])}
             />
             {uploading ? (
-              <span>Uploading image to backend storage…</span>
+              <span>Uploading image…</span>
             ) : coverUrl ? (
               <div className="upload-preview-row">
                 <img src={coverUrl} alt="Uploaded cover preview" />
@@ -432,10 +432,6 @@ export default function SubmitGameForm() {
           <div className="detail-kv">
             <span>Publishing</span>
             <strong>Reviewed before live</strong>
-          </div>
-          <div className="detail-kv">
-            <span>Image check</span>
-            <strong>Automated + manual</strong>
           </div>
           <div className="detail-kv" style={{ border: 'none', paddingBottom: 0 }}>
             <span>Max upload size</span>
