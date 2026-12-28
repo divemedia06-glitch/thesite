@@ -54,6 +54,33 @@ export const STORE_GENRES: StoreGenre[] = [
 
 export const GAMES: GameEntry[] = [
   {
+    id: 'getaway-tour-austin',
+    title: 'Getaway Tour Austin',
+    creator: 'gtaustin.live',
+    genre: 'Action',
+    subgenres: ['Action', 'Racing', 'Simulation'],
+    tech: 'WebGL',
+    rating: 0,
+    reviewCount: 0,
+    sentiment: 'No ratings yet',
+    plays: 0,
+    session: '5–20 min',
+    released: '2026-12-28',
+    featuredHero: true,
+    featuredCarousel: true,
+    spotlight: true,
+    kicker: 'Open-World Parody',
+    tagline: 'An open-world parody set in Austin, Texas. Free forever.',
+    description:
+      'Explore an open-world parody of Austin, Texas directly in your browser. Free forever and strictly non-commercial.',
+    controls: 'Keyboard / Mouse — see in-game controls',
+    tags: ['Open World', 'Austin', 'Parody', 'Free'],
+    seoKeywords: ['Getaway Tour Austin', 'gtaustin live', 'Austin open world browser game'],
+    playUrl: 'https://gtaustin.live/',
+    coverImage: '/screens/gtaustin.webp',
+    art: { id: 'getaway-tour-austin', theme: 'desert', colors: ['#0f172a', '#7c2d12', '#f59e0b'], accent: '#fbbf24' },
+  },
+  {
     id: 'starship-orbit',
     title: 'Starship Orbit',
     creator: 'orbit.alexmichael.net',

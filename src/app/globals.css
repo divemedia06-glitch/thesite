@@ -2204,3 +2204,26 @@ code {
 .stats-table tr:last-child td {
   border-bottom: none;
 }
+
+.steam-see-more {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 16px;
+  border-radius: var(--r-sm);
+  border: 2px solid var(--border);
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: var(--shadow-ink-sm);
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.steam-see-more:hover {
+  background: #b7e432;
+}
+
+.steam-see-more:active {
+  transform: translate(1px, 1px);
+}

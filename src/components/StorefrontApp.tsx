@@ -33,6 +33,8 @@ const STORAGE_KEYS = {
   recent: 'bgs_next_recent_v1',
 };
 
+const TAB_PAGE_SIZE = 50;
+
 function formatPlays(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
@@ -45,6 +47,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
   const [view, setView] = useState<StoreView>('store');
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const [activeTab, setActiveTab] = useState<CatalogTab>('trending');
+  const [tabVisibleCount, setTabVisibleCount] = useState(TAB_PAGE_SIZE);
   const [previewId, setPreviewId] = useState<string>(initialGames[0]?.id ?? INITIAL_GAMES[0]?.id ?? '');
   const [searchQuery, setSearchQuery] = useState('');
   const [discoverGenre, setDiscoverGenre] = useState('All');
@@ -184,21 +187,30 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
     const list = [...games];
     switch (activeTab) {
       case 'topRated':
-        return list.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount).slice(0, 10);
+        return list.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
       case 'newReleases':
-        return list.sort((a, b) => b.released.localeCompare(a.released)).slice(0, 10);
+        return list.sort((a, b) => b.released.localeCompare(a.released));
       case 'multiplayer':
-        return list.filter(
-          (g) => g.genre === 'Multiplayer' || g.subgenres.includes('Multiplayer') || g.tags.includes('Multiplayer')
+        return sortByMostPlayed(
+          list.filter(
+            (g) => g.genre === 'Multiplayer' || g.subgenres.includes('Multiplayer') || g.tags.includes('Multiplayer')
+          )
         );
       case 'quickPlay':
-        return list.filter((g) => g.session.includes('2') || g.session.includes('3')).slice(0, 10);
+        return sortByMostPlayed(list.filter((g) => g.session.includes('2') || g.session.includes('3')));
       default:
-        return sortByMostPlayed(list).slice(0, 10);
+        return sortByMostPlayed(list);
     }
   }, [games, activeTab]);
 
-  const previewGame = tabGames.find((g) => g.id === previewId) ?? tabGames[0] ?? games[0];
+  const visibleTabGames = useMemo(
+    () => tabGames.slice(0, tabVisibleCount),
+    [tabGames, tabVisibleCount]
+  );
+
+  const remainingTabGames = Math.max(0, tabGames.length - visibleTabGames.length);
+
+  const previewGame = visibleTabGames.find((g) => g.id === previewId) ?? visibleTabGames[0] ?? games[0];
 
   const filteredCatalog = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -588,7 +600,10 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                     <button
                       key={key}
                       className={`steam-tab-btn ${activeTab === key ? 'active' : ''}`}
-                      onClick={() => setActiveTab(key)}
+                      onClick={() => {
+                        setActiveTab(key);
+                        setTabVisibleCount(TAB_PAGE_SIZE);
+                      }}
                     >
                       {label}
                     </button>
@@ -597,7 +612,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
 
                 <div className="steam-list-wrap">
                   <div className="steam-rows">
-                    {tabGames.map((g) => (
+                    {visibleTabGames.map((g) => (
                       <div
                         key={g.id}
                         className={`steam-item-row ${previewGame?.id === g.id ? 'active' : ''}`}
@@ -621,6 +636,15 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                         </div>
                       </div>
                     ))}
+                    {remainingTabGames > 0 && (
+                      <button
+                        type="button"
+                        className="steam-see-more"
+                        onClick={() => setTabVisibleCount((c) => c + TAB_PAGE_SIZE)}
+                      >
+                        See more ({Math.min(TAB_PAGE_SIZE, remainingTabGames)} of {remainingTabGames} remaining)
+                      </button>
+                    )}
                   </div>
 
                   {previewGame && (
