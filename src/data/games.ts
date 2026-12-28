@@ -54,6 +54,33 @@ export const STORE_GENRES: StoreGenre[] = [
 
 export const GAMES: GameEntry[] = [
   {
+    id: 'auranthe',
+    title: 'Auranthe',
+    creator: 'auranthe.com',
+    genre: 'Simulation',
+    subgenres: ['Simulation', 'Action'],
+    tech: 'WebGL',
+    rating: 0,
+    reviewCount: 0,
+    sentiment: 'No ratings yet',
+    plays: 0,
+    session: '5–20 min',
+    released: '2026-12-29',
+    featuredHero: true,
+    featuredCarousel: true,
+    spotlight: true,
+    kicker: 'Ringworld City',
+    tagline: 'Walk and fly through Auranthe, a city on the inside of a giant ring, right in your browser.',
+    description:
+      'Explore Auranthe, a monumental sci-fi city built on the inside of a giant ringworld. Walk the streets or take flight overhead directly in your web browser with zero downloads.',
+    controls: 'WASD move · Mouse look · Flight controls on HUD',
+    tags: ['Exploration', 'Sci-Fi', 'Ringworld', '3D'],
+    seoKeywords: ['Auranthe game', 'auranthe com', 'ringworld city browser game', '3D exploration WebGL'],
+    playUrl: 'https://auranthe.com/',
+    coverImage: '/screens/auranthe.webp',
+    art: { id: 'auranthe', theme: 'space', colors: ['#0f172a', '#1e3a5f', '#d97706'], accent: '#fbbf24' },
+  },
+  {
     id: 'getaway-tour-austin',
     title: 'Getaway Tour Austin',
     creator: 'gtaustin.live',
