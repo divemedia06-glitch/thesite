@@ -10,6 +10,7 @@ import {
   type GameEntry,
 } from '@/data/games';
 import { createFallbackCover } from '@/lib/art';
+import { sortByMostPlayed, sortByTrending } from '@/lib/ranking';
 import { slugifyGenre } from '@/lib/seo';
 import AdSlot from '@/components/AdSlot';
 import {
@@ -44,11 +45,11 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
   const [view, setView] = useState<StoreView>('store');
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const [activeTab, setActiveTab] = useState<CatalogTab>('trending');
-  const [previewId, setPreviewId] = useState<string>(INITIAL_GAMES[0]?.id ?? '');
+  const [previewId, setPreviewId] = useState<string>(initialGames[0]?.id ?? INITIAL_GAMES[0]?.id ?? '');
   const [searchQuery, setSearchQuery] = useState('');
   const [discoverGenre, setDiscoverGenre] = useState('All');
   const [discoverTech, setDiscoverTech] = useState('All');
-  const [discoverSort, setDiscoverSort] = useState<'trending' | 'rating' | 'plays' | 'newest' | 'title'>('trending');
+  const [discoverSort, setDiscoverSort] = useState<'trending' | 'rating' | 'plays' | 'newest' | 'title'>('plays');
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -85,7 +86,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
 
   const featuredGames = useMemo(() => {
     const picks = games.filter((g) => g.featuredCarousel || g.featuredHero);
-    return (picks.length >= 3 ? picks : games).slice(0, 7);
+    return sortByMostPlayed(picks.length >= 3 ? picks : games).slice(0, 7);
   }, [games]);
 
   useEffect(() => {
@@ -193,7 +194,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
       case 'quickPlay':
         return list.filter((g) => g.session.includes('2') || g.session.includes('3')).slice(0, 10);
       default:
-        return list.sort((a, b) => b.plays - a.plays).slice(0, 10);
+        return sortByMostPlayed(list).slice(0, 10);
     }
   }, [games, activeTab]);
 
@@ -216,19 +217,19 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
     });
     switch (discoverSort) {
       case 'rating':
-        return list.sort((a, b) => b.rating - a.rating);
+        return list.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
       case 'plays':
-        return list.sort((a, b) => b.plays - a.plays);
+        return sortByMostPlayed(list);
       case 'newest':
         return list.sort((a, b) => b.released.localeCompare(a.released));
       case 'title':
         return list.sort((a, b) => a.title.localeCompare(b.title));
       default:
-        return list.sort((a, b) => b.plays * b.rating - a.plays * a.rating);
+        return sortByTrending(list);
     }
   }, [games, discoverGenre, discoverTech, discoverSort, searchQuery]);
 
-  const topPlays = useMemo(() => [...games].sort((a, b) => b.plays - a.plays), [games]);
+  const topPlays = useMemo(() => sortByMostPlayed(games), [games]);
   const topRated = useMemo(
     () => [...games].sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount),
     [games]

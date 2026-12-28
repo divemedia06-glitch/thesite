@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import CookieTracker from '@/components/CookieTracker';
 import { GAMES, STORE_GENRES } from '@/data/games';
 import { SITE_DESCRIPTION, SITE_NAME, absoluteUrl, getSiteUrl } from '@/lib/seo';
 import './globals.css';
@@ -88,7 +89,10 @@ export default function RootLayout({
           />
         )}
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <CookieTracker />
+      </body>
     </html>
   );
 }

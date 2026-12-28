@@ -3,6 +3,7 @@ import os from 'os';
 import path from 'path';
 import { MongoClient, type Collection } from 'mongodb';
 import { GAMES as SEED_GAMES, type GameEntry } from '@/data/games';
+import { sortByMostPlayed } from '@/lib/ranking';
 import { slugifyId, type CreateGameInput } from '@/lib/validation';
 
 export interface StoredGameDocument extends GameEntry {
@@ -347,8 +348,7 @@ export async function listGamesFromDb(filters?: {
       list.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
       break;
     case 'plays':
-      list.sort((a, b) => b.plays - a.plays);
-      break;
+      return sortByMostPlayed(list);
     case 'newest':
       list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       break;
@@ -356,7 +356,7 @@ export async function listGamesFromDb(filters?: {
       list.sort((a, b) => a.title.localeCompare(b.title));
       break;
     default:
-      list.sort((a, b) => b.plays * (b.rating || 1) - a.plays * (a.rating || 1));
+      return sortByMostPlayed(list);
   }
 
   return list;
