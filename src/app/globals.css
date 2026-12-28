@@ -2227,3 +2227,42 @@ code {
 .steam-see-more:active {
   transform: translate(1px, 1px);
 }
+
+/* Interactive SVG star rating row */
+.star-rating-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--surface-white);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+}
+
+.star-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.star-btn:hover:not(:disabled) {
+  transform: scale(1.14);
+  background: var(--surface-hover);
+}
+
+.star-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.star-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.star-svg {
+  display: block;
+}
