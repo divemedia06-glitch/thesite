@@ -54,6 +54,33 @@ export const STORE_GENRES: StoreGenre[] = [
 
 export const GAMES: GameEntry[] = [
   {
+    id: 'aeris',
+    title: 'AERIS Flight Simulator',
+    creator: 'playaeris.com',
+    genre: 'Simulation',
+    subgenres: ['Simulation', 'Action'],
+    tech: 'Three.js',
+    rating: 0,
+    reviewCount: 0,
+    sentiment: 'No ratings yet',
+    plays: 0,
+    session: '5–20 min',
+    released: '2026-12-29',
+    featuredHero: true,
+    featuredCarousel: true,
+    spotlight: true,
+    kicker: 'Flight Simulator',
+    tagline: 'Fly a private jet over the Swiss Alps in your browser.',
+    description:
+      'Take the controls of a private jet over the Swiss Alps in AERIS. Your first flight is free, with night landings at LAX and flight planning from SFO when you sign in.',
+    controls: 'Keyboard / Mouse — see in-game cockpit HUD',
+    tags: ['Flight Sim', 'Three.js', 'Aviation', '3D'],
+    seoKeywords: ['AERIS flight simulator', 'playaeris', 'private jet browser game', 'Three.js flight sim'],
+    playUrl: 'https://playaeris.com/',
+    coverImage: '/screens/aeris.webp',
+    art: { id: 'aeris', theme: 'ocean', colors: ['#0c4a6e', '#1e3a5f', '#e0f2fe'], accent: '#38bdf8' },
+  },
+  {
     id: 'auranthe',
     title: 'Auranthe',
     creator: 'auranthe.com',
