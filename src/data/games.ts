@@ -54,6 +54,33 @@ export const STORE_GENRES: StoreGenre[] = [
 
 export const GAMES: GameEntry[] = [
   {
+    id: 'drive-snow',
+    title: 'Drive',
+    creator: 'drive.colooooors.com',
+    genre: 'Simulation',
+    subgenres: ['Simulation', 'Racing', 'Multiplayer'],
+    tech: 'WebGL',
+    rating: 0,
+    reviewCount: 0,
+    sentiment: 'No ratings yet',
+    plays: 0,
+    session: '5–20 min',
+    released: '2026-12-29',
+    featuredHero: true,
+    featuredCarousel: true,
+    spotlight: true,
+    kicker: 'Snowy Road Trip',
+    tagline: 'A slow road through the snow. Drive alone, or pick someone up.',
+    description:
+      'Take a quiet, atmospheric drive along a snowy road right in your browser. Cruise solo or pick up another traveler along the way.',
+    controls: 'WASD / Arrows to drive',
+    tags: ['Driving', 'Atmospheric', 'Snow', 'Multiplayer'],
+    seoKeywords: ['Drive game colooooors', 'slow road through the snow game', 'relaxing driving browser game'],
+    playUrl: 'https://drive.colooooors.com/',
+    coverImage: '/screens/drive-snow.webp',
+    art: { id: 'drive-snow', theme: 'ocean', colors: ['#0f172a', '#334155', '#e2e8f0'], accent: '#93c5fd' },
+  },
+  {
     id: 'aeris',
     title: 'AERIS Flight Simulator',
     creator: 'playaeris.com',
