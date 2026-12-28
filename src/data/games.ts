@@ -698,7 +698,7 @@ export const GAMES: GameEntry[] = [
     tags: ['Sandworm', 'Multiplayer', 'Dune-Inspired', 'Live Game'],
     seoKeywords: ['Arrakeen', 'Sandwake game', 'Arrakeen sandworm game', 'dune browser game', 'play sandworm online'],
     playUrl: 'https://sandwake.apps.grok.bot/',
-    coverImage: '/screens/sandwake.webp',
+    coverImage: '',
     art: { id: 'sandwake', theme: 'desert', colors: ['#2b1708', '#8c4a14', '#d97706'], accent: '#fbbf24' },
   },
   {
