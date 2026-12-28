@@ -63,16 +63,9 @@ function getSessionSecret(): string {
   if (configured && configured.length >= 16) {
     return configured;
   }
-  const redisFallback = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  if (redisFallback && redisFallback.length >= 16) {
-    if (!globalForAuth.__bgsDevSecret) {
-      globalForAuth.__bgsDevSecret = crypto.createHash('sha256').update(redisFallback).digest('hex');
-    }
-    return globalForAuth.__bgsDevSecret;
-  }
   if (process.env.NODE_ENV === 'production') {
     throw new Error(
-      'Missing SESSION_SECRET (min 16 chars) in production. Set SESSION_SECRET in your environment variables.'
+      'Missing dedicated SESSION_SECRET (min 16 chars) in production. Set SESSION_SECRET in your environment variables.'
     );
   }
   if (!globalForAuth.__bgsDevSecret) {

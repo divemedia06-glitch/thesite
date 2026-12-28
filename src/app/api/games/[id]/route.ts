@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminAuthStatus } from '@/lib/auth';
+import { getAdminAuthStatus, getSessionUser } from '@/lib/auth';
 import {
   deleteGameFromDb,
   getGameFromDb,
@@ -34,7 +34,7 @@ export async function GET(_req: NextRequest, context: Context) {
 }
 
 export async function PATCH(req: NextRequest, context: Context) {
-  const rl = await checkRateLimit(req, 'game-action', 20, 60);
+  const rl = await checkRateLimit(req, 'game-action', 12, 60);
   if (!rl.allowed) return rateLimitResponse(rl);
 
   try {
@@ -49,8 +49,15 @@ export async function PATCH(req: NextRequest, context: Context) {
     if (parsed.data.action === 'play') {
       updated = await incrementPlayCount(id);
     } else if (parsed.data.action === 'rate') {
+      const user = await getSessionUser();
+      if (!user) {
+        return NextResponse.json(
+          { error: 'Please sign in with an account to rate games.' },
+          { status: 401 }
+        );
+      }
       if (typeof parsed.data.rating !== 'number') {
-        return NextResponse.json({ error: 'Rating between 1 and 5 is required' }, { status: 400 });
+        return NextResponse.json({ error: 'Integer rating between 1 and 5 is required' }, { status: 400 });
       }
       updated = await rateGameInDb(id, parsed.data.rating);
     }

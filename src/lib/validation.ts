@@ -60,7 +60,7 @@ export const createGameSchema = z.object({
 
 export const patchGameSchema = z.object({
   action: z.enum(['play', 'rate']),
-  rating: z.number().min(1).max(5).optional(),
+  rating: z.number().int('Rating must be a whole number from 1 to 5').min(1).max(5).optional(),
 });
 
 export type CreateGameInput = z.infer<typeof createGameSchema>;
