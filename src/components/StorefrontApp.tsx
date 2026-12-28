@@ -352,7 +352,26 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                 <PixelSearch size={14} />
               </span>
             </label>
-            <Link href="/account" className="action-library-btn" style={{ textDecoration: 'none' }}>
+            <Link
+              href="/account"
+              className="action-library-btn"
+              style={{ textDecoration: 'none' }}
+              aria-label="Account"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+              </svg>
               <span className="hide-xs">Account</span>
             </Link>
             <button className="action-library-btn" onClick={() => setDrawerOpen(true)}>
