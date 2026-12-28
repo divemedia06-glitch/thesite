@@ -188,8 +188,9 @@ code {
 .global-left {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .steam-brand {
@@ -202,6 +203,7 @@ code {
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
 }
 
 .global-nav-btn {
@@ -214,6 +216,8 @@ code {
   color: var(--ink-soft);
   border-radius: var(--r-pill);
   border: 1.5px solid transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: all 0.14s ease;
 }
 
@@ -234,6 +238,7 @@ code {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
 }
 
 .steam-search {
@@ -1778,9 +1783,71 @@ code {
 }
 
 /* ==================== RESPONSIVE ==================== */
+@media (max-width: 1220px) {
+  .global-header-inner { gap: 12px; }
+  .global-left { gap: 14px; }
+  .global-nav-btn { padding: 6px 10px; font-size: 13px; }
+  .steam-search { width: 170px; }
+}
+
 @media (max-width: 1120px) {
   .store-shell { grid-template-columns: 1fr; }
   .gutter-rail { display: none; }
+}
+
+@media (max-width: 1080px) {
+  .global-nav,
+  .steam-search { display: none; }
+  .mobile-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 16px 12px;
+  }
+  .mobile-nav-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mobile-nav-strip::-webkit-scrollbar { display: none; }
+  .mobile-nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: var(--surface-white);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: var(--r-pill);
+    flex-shrink: 0;
+  }
+  .mobile-nav-pill.active {
+    color: var(--ink);
+    background: var(--lime);
+    border-color: var(--ink);
+  }
+  .mobile-search {
+    display: flex;
+    align-items: center;
+    height: 38px;
+    background: var(--surface-white);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--r-pill);
+    padding: 0 12px;
+  }
+  .mobile-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 16px; /* Prevents iOS Safari auto-zoom */
+    color: var(--ink);
+  }
 }
 
 @media (max-width: 920px) {
