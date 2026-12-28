@@ -200,10 +200,12 @@ async function redisCmd<T = unknown>(args: (string | number)[]): Promise<T> {
 
 async function ensureRedisSeeded(): Promise<void> {
   if (globalForDb.__bgsRedisSeeded) return;
-  const count = await redisCmd<number>(['HLEN', REDIS_HASH_KEY]);
-  if (!count || count === 0) {
+  const existingKeys = await redisCmd<string[]>(['HKEYS', REDIS_HASH_KEY]);
+  const existingSet = new Set(Array.isArray(existingKeys) ? existingKeys : []);
+  const missing = SEED_GAMES.filter((g) => !existingSet.has(g.id));
+  if (missing.length > 0) {
     const args: (string | number)[] = ['HSET', REDIS_HASH_KEY];
-    for (const game of SEED_GAMES) {
+    for (const game of missing) {
       const doc = toSeedDoc(game);
       args.push(doc.id, JSON.stringify(doc));
     }
@@ -255,9 +257,11 @@ async function getMongoCollection(): Promise<Collection<StoredGameDocument>> {
     await col.createIndex({ id: 1 }, { unique: true });
     await col.createIndex({ genre: 1, tech: 1, plays: -1 });
     await col.createIndex({ createdAt: -1 });
-    const count = await col.countDocuments();
-    if (count === 0) {
-      await col.insertMany(SEED_GAMES.map(toSeedDoc));
+    const existingIds = await col.distinct('id');
+    const existingSet = new Set(existingIds.map((x) => String(x)));
+    const missing = SEED_GAMES.filter((g) => !existingSet.has(g.id));
+    if (missing.length > 0) {
+      await col.insertMany(missing.map(toSeedDoc), { ordered: false }).catch(() => {});
     }
     globalForDb.__bgsMongoSeeded = true;
   }
@@ -267,20 +271,33 @@ async function getMongoCollection(): Promise<Collection<StoredGameDocument>> {
 
 // ==================== LOCAL JSON NOSQL FALLBACK ====================
 async function readLocalDb(): Promise<StoredGameDocument[]> {
+  let docs: StoredGameDocument[] | null = null;
   try {
     await fs.mkdir(LOCAL_DB_DIR, { recursive: true });
     const raw = await fs.readFile(LOCAL_DB_FILE, 'utf8');
     const parsed = JSON.parse(raw) as StoredGameDocument[];
     if (Array.isArray(parsed) && parsed.length > 0) {
-      globalForDb.__bgsMemoryGames = parsed;
-      return parsed;
+      docs = parsed;
     }
   } catch {
     // Seed or fallback to in-memory
   }
 
-  if (globalForDb.__bgsMemoryGames && globalForDb.__bgsMemoryGames.length > 0) {
-    return globalForDb.__bgsMemoryGames;
+  if (!docs && globalForDb.__bgsMemoryGames && globalForDb.__bgsMemoryGames.length > 0) {
+    docs = globalForDb.__bgsMemoryGames;
+  }
+
+  if (docs) {
+    const existingSet = new Set(docs.map((g) => g.id));
+    const missing = SEED_GAMES.filter((g) => !existingSet.has(g.id)).map(toSeedDoc);
+    if (missing.length > 0) {
+      const merged = [...missing, ...docs];
+      globalForDb.__bgsMemoryGames = merged;
+      await writeLocalDb(merged);
+      return merged;
+    }
+    globalForDb.__bgsMemoryGames = docs;
+    return docs;
   }
 
   const seeded = SEED_GAMES.map(toSeedDoc);
