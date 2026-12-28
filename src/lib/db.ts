@@ -13,17 +13,18 @@ export interface StoredGameDocument extends GameEntry {
   isUserSubmitted?: boolean;
   submittedByUserId?: string;
   submittedByEmail?: string;
+  ratedBy?: string[];
 }
 
 /**
- * Strip private submitter metadata (emails, internal user IDs) before
+ * Strip private submitter and voter metadata before
  * returning game objects from public API endpoints.
  */
 export function toPublicGame(doc: StoredGameDocument): Omit<
   StoredGameDocument,
-  'submittedByEmail' | 'submittedByUserId'
+  'submittedByEmail' | 'submittedByUserId' | 'ratedBy'
 > {
-  const { submittedByEmail: _email, submittedByUserId: _uid, ...safe } = doc;
+  const { submittedByEmail: _email, submittedByUserId: _uid, ratedBy: _ratedBy, ...safe } = doc;
   return safe;
 }
 
@@ -467,13 +468,21 @@ export async function incrementPlayCount(id: string): Promise<StoredGameDocument
   return docs[idx];
 }
 
-export async function rateGameInDb(id: string, rating: number): Promise<StoredGameDocument | null> {
+export async function rateGameInDb(
+  id: string,
+  rating: number,
+  userId?: string
+): Promise<{ game: StoredGameDocument | null; duplicate: boolean }> {
   const mode = getDbMode();
   const now = new Date().toISOString();
 
   if (mode === 'upstash-redis') {
     const current = await redisGetOne(id);
-    if (!current) return null;
+    if (!current) return { game: null, duplicate: false };
+    if (userId) {
+      const added = await redisCmd<number>(['SADD', `bgs:ratings:${id}`, userId]);
+      if (!added) return { game: current, duplicate: true };
+    }
     const count = current.reviewCount || 0;
     const nextCount = count + 1;
     const nextAvg = Number((((current.rating * count) + rating) / nextCount).toFixed(2));
@@ -485,40 +494,57 @@ export async function rateGameInDb(id: string, rating: number): Promise<StoredGa
       updatedAt: now,
     };
     await redisPutOne(updated);
-    return updated;
+    return { game: updated, duplicate: false };
   }
 
   if (mode === 'mongodb') {
     const col = await getMongoCollection();
     const current = await col.findOne({ id });
-    if (!current) return null;
+    if (!current) return { game: null, duplicate: false };
+    if (userId && Array.isArray(current.ratedBy) && current.ratedBy.includes(userId)) {
+      return { game: current as StoredGameDocument, duplicate: true };
+    }
     const count = current.reviewCount || 0;
     const nextCount = count + 1;
     const nextAvg = Number((((current.rating * count) + rating) / nextCount).toFixed(2));
-    const res = await col.findOneAndUpdate(
-      { id },
-      { $set: { rating: nextAvg, reviewCount: nextCount, sentiment: computeSentiment(nextAvg), updatedAt: now } },
-      { returnDocument: 'after', projection: { _id: 0 } }
-    );
-    return (res as StoredGameDocument) || null;
+    const filter = userId ? { id, ratedBy: { $ne: userId } } : { id };
+    const update = userId
+      ? {
+          $addToSet: { ratedBy: userId },
+          $set: { rating: nextAvg, reviewCount: nextCount, sentiment: computeSentiment(nextAvg), updatedAt: now },
+        }
+      : {
+          $set: { rating: nextAvg, reviewCount: nextCount, sentiment: computeSentiment(nextAvg), updatedAt: now },
+        };
+    const res = await col.findOneAndUpdate(filter, update, {
+      returnDocument: 'after',
+      projection: { _id: 0 },
+    });
+    if (!res) return { game: current as StoredGameDocument, duplicate: true };
+    return { game: res as StoredGameDocument, duplicate: false };
   }
 
   const docs = await readLocalDb();
   const idx = docs.findIndex((g) => g.id === id);
-  if (idx === -1) return null;
+  if (idx === -1) return { game: null, duplicate: false };
   const current = docs[idx];
+  const ratedBy = Array.isArray(current.ratedBy) ? current.ratedBy : [];
+  if (userId && ratedBy.includes(userId)) {
+    return { game: current, duplicate: true };
+  }
   const count = current.reviewCount || 0;
   const nextCount = count + 1;
   const nextAvg = Number((((current.rating * count) + rating) / nextCount).toFixed(2));
   docs[idx] = {
     ...current,
+    ratedBy: userId ? [...ratedBy, userId] : ratedBy,
     rating: nextAvg,
     reviewCount: nextCount,
     sentiment: computeSentiment(nextAvg),
     updatedAt: now,
   };
   await writeLocalDb(docs);
-  return docs[idx];
+  return { game: docs[idx], duplicate: false };
 }
 
 export async function deleteGameFromDb(id: string): Promise<boolean> {

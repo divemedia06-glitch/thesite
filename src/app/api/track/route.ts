@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { getAdminAuthStatus } from '@/lib/auth';
 import { getVisitStats, recordVisit, sanitizeTrackedPath } from '@/lib/analytics';
 import { checkRateLimit, rateLimitResponse } from '@/lib/rateLimit';
 
@@ -65,8 +66,21 @@ export async function GET(req: NextRequest) {
       req.nextUrl.searchParams.get('key') ||
       req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ||
       '';
-    if (provided !== requiredKey) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const a = Buffer.from(provided);
+    const b = Buffer.from(requiredKey);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      const admin = await getAdminAuthStatus(req);
+      if (!admin.ok) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+    }
+  } else if (process.env.NODE_ENV === 'production') {
+    const admin = await getAdminAuthStatus(req);
+    if (!admin.ok) {
+      return NextResponse.json(
+        { error: 'Stats require ANALYTICS_KEY or an admin account in production.' },
+        { status: admin.status }
+      );
     }
   }
 

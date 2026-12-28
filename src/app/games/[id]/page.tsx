@@ -12,6 +12,7 @@ import {
   buildGameJsonLd,
   gameSearchKeywords,
   getGameImageUrl,
+  safeJsonLd,
   slugifyGenre,
 } from '@/lib/seo';
 
@@ -86,7 +87,7 @@ export default async function GameDetailPage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
       <header className="global-header">

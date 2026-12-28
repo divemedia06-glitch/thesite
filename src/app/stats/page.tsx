@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { getAdminAuthStatus } from '@/lib/auth';
 import { getVisitStats } from '@/lib/analytics';
 
 export const dynamic = 'force-dynamic';
@@ -16,22 +17,29 @@ export default async function StatsPage({
 }) {
   const params = await searchParams;
   const requiredKey = process.env.ANALYTICS_KEY;
+  const keyMatches = Boolean(requiredKey && params.key === requiredKey);
 
-  if (requiredKey && params.key !== requiredKey) {
-    return (
-      <main className="stats-page">
-        <div className="stats-card">
-          <h1>Site Stats</h1>
-          <p className="stats-muted">
-            This dashboard is protected. Open <code>/stats?key=YOUR_ANALYTICS_KEY</code> to view
-            visits.
-          </p>
-          <Link href="/" className="stats-back">
-            ← Back to store
-          </Link>
-        </div>
-      </main>
-    );
+  if (!keyMatches) {
+    const requireAuth = Boolean(requiredKey) || process.env.NODE_ENV === 'production';
+    if (requireAuth) {
+      const admin = await getAdminAuthStatus();
+      if (!admin.ok) {
+        return (
+          <main className="stats-page">
+            <div className="stats-card">
+              <h1>Site Stats</h1>
+              <p className="stats-muted">
+                This dashboard is protected. Sign in as an admin or open{' '}
+                <code>/stats?key=YOUR_ANALYTICS_KEY</code> to view visits.
+              </p>
+              <Link href="/" className="stats-back">
+                ← Back to store
+              </Link>
+            </div>
+          </main>
+        );
+      }
+    }
   }
 
   const stats = await getVisitStats();

@@ -59,7 +59,14 @@ export async function PATCH(req: NextRequest, context: Context) {
       if (typeof parsed.data.rating !== 'number') {
         return NextResponse.json({ error: 'Integer rating between 1 and 5 is required' }, { status: 400 });
       }
-      updated = await rateGameInDb(id, parsed.data.rating);
+      const result = await rateGameInDb(id, parsed.data.rating, user.id);
+      if (result.duplicate) {
+        return NextResponse.json(
+          { error: 'You have already rated this game.' },
+          { status: 409 }
+        );
+      }
+      updated = result.game;
     }
 
     if (!updated) {

@@ -1,6 +1,6 @@
 import StorefrontApp from '@/components/StorefrontApp';
 import { listGamesFromDb } from '@/lib/db';
-import { SITE_NAME, buildGameListJsonLd, buildWebsiteJsonLd } from '@/lib/seo';
+import { SITE_NAME, buildGameListJsonLd, buildWebsiteJsonLd, safeJsonLd } from '@/lib/seo';
 
 export const revalidate = 60;
 
@@ -17,7 +17,7 @@ export default async function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([websiteJsonLd, listJsonLd]) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd([websiteJsonLd, listJsonLd]) }}
       />
       <StorefrontApp initialGames={games} />
     </>

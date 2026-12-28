@@ -34,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85,
   }));
 
-  const engineRoutes: MetadataRoute.Sitemap = ['webgl', 'html5', 'three-js', 'webgpu'].map(
+  const engineRoutes: MetadataRoute.Sitemap = ['webgl', 'html5', 'three-js', 'webgpu', 'webassembly'].map(
     (slug) => ({
       url: absoluteUrl(`/engines/${slug}`),
       lastModified: new Date(latestRelease),

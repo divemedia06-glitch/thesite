@@ -11,6 +11,7 @@ import {
   absoluteUrl,
   buildGameListJsonLd,
   buildGenreBreadcrumbJsonLd,
+  safeJsonLd,
   slugifyGenre,
 } from '@/lib/seo';
 
@@ -77,7 +78,7 @@ export default async function GenrePage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([listJsonLd, breadcrumbJsonLd]) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd([listJsonLd, breadcrumbJsonLd]) }}
       />
 
       <header className="global-header">

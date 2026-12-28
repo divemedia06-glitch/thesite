@@ -22,6 +22,17 @@ export function slugifyGenre(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
+/**
+ * Safely serialize JSON-LD for embedding inside <script type="application/ld+json">
+ * so strings containing "</script>" or HTML characters can never break out and execute JS.
+ */
+export function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+}
+
 export function absoluteUrl(path = '/'): string {
   const base = getSiteUrl();
   const normalized = path.startsWith('/') ? path : `/${path}`;

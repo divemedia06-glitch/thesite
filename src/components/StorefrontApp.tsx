@@ -197,7 +197,15 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
           )
         );
       case 'quickPlay':
-        return sortByMostPlayed(list.filter((g) => g.session.includes('2') || g.session.includes('3')));
+        return sortByMostPlayed(
+          list.filter((g) => {
+            const nums = (g.session || '').match(/\d+/g)?.map(Number) || [];
+            if (nums.length === 0) return false;
+            const maxMin = Math.max(...nums);
+            const minMin = Math.min(...nums);
+            return maxMin <= 8 || minMin <= 3;
+          })
+        );
       default:
         return sortByMostPlayed(list);
     }

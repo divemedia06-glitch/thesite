@@ -5,7 +5,7 @@ import { listGamesFromDb } from '@/lib/db';
 import { createFallbackCover } from '@/lib/art';
 import AdSlot from '@/components/AdSlot';
 import { BrandLogo } from '@/components/PixelIcons';
-import { SITE_NAME, absoluteUrl, buildGameListJsonLd } from '@/lib/seo';
+import { SITE_NAME, absoluteUrl, buildGameListJsonLd, safeJsonLd } from '@/lib/seo';
 
 export const revalidate = 60;
 
@@ -122,7 +122,7 @@ export default async function SeoCollectionPage({ params }: PageProps) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
 
       <header className="global-header">
         <div className="page-wrap global-header-inner">

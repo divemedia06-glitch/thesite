@@ -20,7 +20,15 @@ function isSafeHttpUrl(val: string): boolean {
 export function isValidCoverUrl(val: string): boolean {
   if (!val) return true;
   if (val.startsWith('/screens/') || val.startsWith('/api/uploads/')) return true;
-  return isSafeHttpUrl(val);
+  try {
+    const u = new URL(val);
+    return (
+      u.protocol === 'https:' &&
+      u.hostname.toLowerCase().endsWith('.public.blob.vercel-storage.com')
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function slugifyId(input: string): string {

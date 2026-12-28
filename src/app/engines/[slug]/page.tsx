@@ -5,7 +5,7 @@ import { listGamesFromDb } from '@/lib/db';
 import { createFallbackCover } from '@/lib/art';
 import AdSlot from '@/components/AdSlot';
 import { BrandLogo } from '@/components/PixelIcons';
-import { SITE_NAME, absoluteUrl, buildGameListJsonLd } from '@/lib/seo';
+import { SITE_NAME, absoluteUrl, buildGameListJsonLd, safeJsonLd } from '@/lib/seo';
 
 export const revalidate = 60;
 
@@ -36,6 +36,12 @@ const ENGINE_META: Record<
     title: 'Best Free WebGPU Browser Games Online (Next-Gen Web 3D)',
     heading: 'Free WebGPU Browser Games',
     desc: 'Experience next-generation WebGPU browser games delivering desktop-class lighting and speed right inside your tab.',
+  },
+  webassembly: {
+    tech: 'WebAssembly',
+    title: 'Best Free WebAssembly Browser Games Online (Wasm)',
+    heading: 'Free WebAssembly Browser Games',
+    desc: 'Play near-native speed WebAssembly browser games compiled to Wasm with zero downloads or installs.',
   },
 };
 
@@ -81,7 +87,7 @@ export default async function EnginePage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(listJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(listJsonLd) }}
       />
 
       <header className="global-header">
