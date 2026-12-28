@@ -315,3 +315,107 @@ export async function createUser(
   await writeLocalUsers([record, ...users]);
   return record;
 }
+
+export async function updateUserPassword(email: string, newPassword: string): Promise<boolean> {
+  const normalized = email.trim().toLowerCase();
+  const { hash, salt } = hashPassword(newPassword);
+
+  if (getRedisCreds()) {
+    const raw = await redisCmd<string | null>(['HGET', REDIS_USERS_HASH, normalized]);
+    if (!raw) return false;
+    const user = JSON.parse(raw) as UserRecord;
+    await redisCmd([
+      'HSET',
+      REDIS_USERS_HASH,
+      normalized,
+      JSON.stringify({ ...user, passwordHash: hash, salt }),
+    ]);
+    return true;
+  }
+
+  const mongoCol = await getMongoUsersCollection();
+  if (mongoCol) {
+    const res = await mongoCol.updateOne({ email: normalized }, { $set: { passwordHash: hash, salt } });
+    return res.matchedCount > 0;
+  }
+
+  const users = await readLocalUsers();
+  const idx = users.findIndex((u) => u.email === normalized);
+  if (idx === -1) return false;
+  users[idx] = { ...users[idx], passwordHash: hash, salt };
+  await writeLocalUsers(users);
+  return true;
+}
+
+const RESET_TTL_SEC = 60 * 30; // 30 minutes
+const RESET_KEY_PREFIX = 'bgs:reset:';
+const globalForResets = globalThis as typeof globalThis & {
+  __bgsResetTokens?: Map<string, { email: string; exp: number }>;
+};
+
+function hashResetToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+export async function createPasswordResetToken(email: string): Promise<string> {
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const tokenHash = hashResetToken(rawToken);
+  const normalized = email.trim().toLowerCase();
+
+  if (getRedisCreds()) {
+    await redisCmd(['SET', `${RESET_KEY_PREFIX}${tokenHash}`, normalized, 'EX', RESET_TTL_SEC]);
+    return rawToken;
+  }
+
+  const mongoCol = await getMongoUsersCollection();
+  if (mongoCol) {
+    const db = mongoCol.dbName;
+    const client = await globalForAuth.__bgsAuthMongoClient!;
+    const resetCol = client.db(db).collection<{ _id: string; email: string; expiresAt: Date }>('password_resets');
+    await resetCol.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }).catch(() => {});
+    await resetCol.updateOne(
+      { _id: tokenHash },
+      { $set: { email: normalized, expiresAt: new Date(Date.now() + RESET_TTL_SEC * 1000) } },
+      { upsert: true }
+    );
+    return rawToken;
+  }
+
+  if (!globalForResets.__bgsResetTokens) globalForResets.__bgsResetTokens = new Map();
+  globalForResets.__bgsResetTokens.set(tokenHash, {
+    email: normalized,
+    exp: Date.now() + RESET_TTL_SEC * 1000,
+  });
+  return rawToken;
+}
+
+export async function consumePasswordResetToken(rawToken: string): Promise<string | null> {
+  const tokenHash = hashResetToken(rawToken);
+
+  if (getRedisCreds()) {
+    const key = `${RESET_KEY_PREFIX}${tokenHash}`;
+    const email = await redisCmd<string | null>(['GET', key]);
+    if (!email) return null;
+    await redisCmd(['DEL', key]);
+    return email;
+  }
+
+  const mongoCol = await getMongoUsersCollection();
+  if (mongoCol) {
+    const db = mongoCol.dbName;
+    const client = await globalForAuth.__bgsAuthMongoClient!;
+    const resetCol = client.db(db).collection<{ _id: string; email: string; expiresAt: Date }>('password_resets');
+    const doc = await resetCol.findOneAndDelete({
+      _id: tokenHash,
+      expiresAt: { $gt: new Date() },
+    });
+    return doc?.email ?? null;
+  }
+
+  const map = globalForResets.__bgsResetTokens;
+  if (!map) return null;
+  const entry = map.get(tokenHash);
+  map.delete(tokenHash);
+  if (!entry || entry.exp < Date.now()) return null;
+  return entry.email;
+}
