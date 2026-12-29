@@ -25,7 +25,7 @@ import {
 } from '@/components/PixelIcons';
 
 type StoreView = 'store' | 'discover' | 'charts' | 'collections';
-type CatalogTab = 'trending' | 'topRated' | 'newReleases' | 'multiplayer' | 'quickPlay';
+type CatalogTab = 'trending' | 'topRated' | 'newReleases' | 'multiplayer' | 'sports' | 'quickPlay';
 type DrawerTab = 'saved' | 'recent';
 
 const STORAGE_KEYS = {
@@ -194,6 +194,12 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
         return sortByMostPlayed(
           list.filter(
             (g) => g.genre === 'Multiplayer' || g.subgenres.includes('Multiplayer') || g.tags.includes('Multiplayer')
+          )
+        );
+      case 'sports':
+        return sortByMostPlayed(
+          list.filter(
+            (g) => g.genre === 'Sports' || g.subgenres.includes('Sports') || g.tags.includes('Sports')
           )
         );
       case 'quickPlay':
@@ -618,6 +624,7 @@ export default function StorefrontApp({ initialGames = INITIAL_GAMES }: { initia
                       ['topRated', 'Top Rated'],
                       ['newReleases', 'New Releases'],
                       ['multiplayer', 'Multiplayer'],
+                      ['sports', 'Sports'],
                       ['quickPlay', 'Quick Play'],
                     ] as [CatalogTab, string][]
                   ).map(([key, label]) => (

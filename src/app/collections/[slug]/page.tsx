@@ -173,6 +173,25 @@ const SEO_COLLECTIONS: Record<string, CollectionSeoDef> = {
     ],
     match: (g) => ['wholehog', 'demolition-day', 'coldbore', 'overtime-brawl', 'bodycam'].includes(g.id),
   },
+  'sports-browser-games': {
+    title: 'Best Free Sports Browser Games Online',
+    heading: 'Free Sports Browser Games',
+    description:
+      'Play free sports browser games — tennis, skiing, downhill MTB, cycling, ice sports, alpine speedriding, and aerial broomball.',
+    intro:
+      'Competitive court rallies, mountain ski parks, downhill trails, and high-speed stunts directly in your browser.',
+    keywords: [
+      'free sports browser games',
+      'sports games online',
+      'tennis browser game',
+      'skiing browser game',
+      'downhill mtb browser game',
+    ],
+    match: (g) =>
+      g.genre === 'Sports' ||
+      g.subgenres.includes('Sports') ||
+      g.tags.includes('Sports'),
+  },
 };
 
 interface PageProps {

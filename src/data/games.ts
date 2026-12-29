@@ -46,7 +46,7 @@ export const STORE_GENRES: StoreGenre[] = [
   { name: 'Arcade', desc: 'Score chasers & party brawlers', colors: ['#3b0764', '#be185d', '#f59e0b'] },
   { name: 'Strategy', desc: 'Chess tactics & tabletop duels', colors: ['#2b193d', '#4a2545', '#f59e0b'] },
   { name: 'Horror', desc: 'First-person tension & survival', colors: ['#111827', '#3f1d28', '#991b1b'] },
-  { name: 'Sports', desc: 'Alpine speedriding & stunts', colors: ['#0e4f5c', '#0891b2', '#67e8f9'] },
+  { name: 'Sports', desc: 'Tennis, skiing, downhill MTB & stunts', colors: ['#0e4f5c', '#0891b2', '#67e8f9'] },
   { name: 'Puzzle', desc: 'Daily word dives & clever trivia', colors: ['#0f2e3d', '#16697a', '#48cae4'] },
   { name: 'Multiplayer', desc: 'Online races & party battles', colors: ['#14213d', '#1d3557', '#4ade80'] },
   { name: 'Simulation', desc: '3D physics & interactive sandboxes', colors: ['#1b3a2f', '#2d6a4f', '#d97706'] },
@@ -1868,6 +1868,12 @@ export const CURATED_COLLECTIONS: CuratedCollection[] = [
     title: 'Wild Ideas & Tabletop Chaos',
     subtitle: 'Bizarre, unforgettable indie concepts you can open and play in one click.',
     gameIds: ['dirty-horse', 'yum-cha-rumble', 'overtime-brawl', 'wreckchair'],
+  },
+  {
+    id: 'sports-and-outdoor',
+    title: 'Sports & Outdoor Action',
+    subtitle: 'Tennis, skiing, downhill MTB, ice sports, speedriding, and aerial broomball.',
+    gameIds: ['agi-tennis', 'crab-park', 'thinair', 'downhill-mtb', 'nonrox-bike', 'on-ice-gameghost', 'windmere-lantern-cup', 'riptide-waterpark'],
   },
   {
     id: 'atmosphere-and-dailies',
