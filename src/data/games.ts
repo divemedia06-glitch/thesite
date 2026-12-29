@@ -54,6 +54,33 @@ export const STORE_GENRES: StoreGenre[] = [
 
 export const GAMES: GameEntry[] = [
   {
+    id: 'manhattan-patch',
+    title: 'Manhattan',
+    creator: 'patch.gg',
+    genre: 'Simulation',
+    subgenres: ['Simulation', 'Action'],
+    tech: 'WebGL',
+    rating: 0,
+    reviewCount: 0,
+    sentiment: 'No ratings yet',
+    plays: 0,
+    session: '5–15 min',
+    released: '2026-12-29',
+    featuredHero: false,
+    featuredCarousel: true,
+    spotlight: false,
+    kicker: 'Patch Pick',
+    tagline: 'Play Manhattan by @blendi directly in your browser on patch.',
+    description:
+      'Explore Manhattan by @blendi hosted on patch.gg. Launch it right in your web browser for free.',
+    controls: 'Keyboard / Mouse — see in-game controls',
+    tags: ['Manhattan', '3D', 'Patch', 'Free'],
+    seoKeywords: ['Manhattan patch.gg', 'blendi Manhattan browser game', 'Manhattan web game'],
+    playUrl: 'https://patch.gg/play/blendi/manhattan',
+    coverImage: '/screens/manhattan-patch.webp',
+    art: { id: 'manhattan-patch', theme: 'space', colors: ['#0f172a', '#1e3a5f', '#475569'], accent: '#38bdf8' },
+  },
+  {
     id: 'moon-rally',
     title: 'MOON RALLY',
     creator: 'moonrally.racing',
