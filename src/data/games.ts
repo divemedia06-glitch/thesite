@@ -263,8 +263,8 @@ export const GAMES: GameEntry[] = [
     description:
       'Explore a full 3D recreation of Barcelona with real streets and buildings. Drive cars, sail along the coast, take flight, and roam online with friends.',
     controls: 'WASD / Arrows move & drive · Mouse look',
-    tags: ['Open World', 'Barcelona', 'Multiplayer', '3D'],
-    seoKeywords: ['Barcelona Open City', '3D Barcelona browser game', 'open world multiplayer web game'],
+    tags: ['Open World', 'Barcelona', 'Multiplayer', 'GTA-Style'],
+    seoKeywords: ['Barcelona Open City', '3D Barcelona browser game', 'free gta style game in browser', 'open world multiplayer web game'],
     playUrl: 'https://barcelonaopencity.com/',
     coverImage: '/screens/barcelona-open-city.webp',
     art: { id: 'barcelona-open-city', theme: 'ocean', colors: ['#0e4f5c', '#1e3a5f', '#d97706'], accent: '#38bdf8' },
@@ -398,8 +398,8 @@ export const GAMES: GameEntry[] = [
     description:
       'Explore an open-world parody of Austin, Texas directly in your browser. Free forever and strictly non-commercial.',
     controls: 'Keyboard / Mouse — see in-game controls',
-    tags: ['Open World', 'Austin', 'Parody', 'Free'],
-    seoKeywords: ['Getaway Tour Austin', 'gtaustin live', 'Austin open world browser game'],
+    tags: ['Open World', 'Austin', 'Parody', 'GTA-Style'],
+    seoKeywords: ['Getaway Tour Austin', 'gtaustin live', 'free gta in browser', 'gta style browser game', 'Austin open world browser game'],
     playUrl: 'https://gtaustin.live/',
     coverImage: '/screens/gtaustin.webp',
     art: { id: 'getaway-tour-austin', theme: 'desert', colors: ['#0f172a', '#7c2d12', '#f59e0b'], accent: '#fbbf24' },

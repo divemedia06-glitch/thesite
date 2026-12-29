@@ -70,7 +70,11 @@ const SEO_COLLECTIONS: Record<string, CollectionSeoDef> = {
     intro:
       'Instant-launch games built for fast sessions — jump in, score high, and close the tab anytime with zero downloads.',
     keywords: ['quick browser games', 'games to play on break', 'unblocked style browser games', 'short online games'],
-    match: (g) => g.session.includes('2') || g.session.includes('3') || g.session.includes('5'),
+    match: (g) => {
+      const nums = (g.session || '').match(/\d+/g)?.map(Number) || [];
+      if (nums.length === 0) return false;
+      return Math.max(...nums) <= 10 || Math.min(...nums) <= 3;
+    },
   },
   'off-road-and-rally-browser-games': {
     title: 'Best Free Off-Road, Rally & Mud Racing Browser Games',
@@ -78,10 +82,91 @@ const SEO_COLLECTIONS: Record<string, CollectionSeoDef> = {
     description:
       'Drive 4x4 mud trucks, classic rally cars, and living sand dunes free in your browser.',
     intro:
-      'A curated lineup of off-road physics games — including Mud Wheels 4x4, 1300Rally, Sand Sim Racing, and Downhill MTB - Skyline Ridge.',
+      'Off-road physics games — including Mud Wheels 4x4, 1300Rally, Sand Sim Racing, MOON RALLY, and Downhill MTB - Skyline Ridge.',
     keywords: ['off road browser game', 'rally browser game', 'mud wheels game', 'sand sim racing', 'downhill mtb browser'],
     match: (g) =>
-      ['mud-wheels', '1300rally', 'sand-sim-racing', 'downhill-mtb', 'treeline-downhill'].includes(g.id),
+      ['mud-wheels', '1300rally', 'sand-sim-racing', 'downhill-mtb', 'treeline-downhill', 'moon-rally', 'cota-900'].includes(g.id),
+  },
+  'gta-style-open-world-browser-games': {
+    title: 'Free GTA-Style Open-World City Games in Your Browser',
+    heading: 'GTA-Style Open-World Browser Games',
+    description:
+      'Play free GTA-style open-world city games in your browser — explore Austin, Barcelona, Manhattan, London, Kathmandu, and more.',
+    intro:
+      'Roam real and fictional 3D cities right in your browser. Drive, fly, sail, or explore freely without downloading huge installers.',
+    keywords: [
+      'free gta in browser',
+      'gta style browser games',
+      'open world city browser games',
+      'games like gta online free',
+      'free open world games in browser',
+    ],
+    match: (g) =>
+      [
+        'getaway-tour-austin',
+        'barcelona-open-city',
+        'manhattan-patch',
+        'bike-around-nyc',
+        'boris-bikes',
+        'yatra-kathmandu',
+        'auranthe',
+      ].includes(g.id),
+  },
+  'flight-simulator-browser-games': {
+    title: 'Free Flight & Space Simulators in Your Browser',
+    heading: 'Flight & Space Simulator Browser Games',
+    description:
+      'Fly a private jet over the Swiss Alps or pilot a Starship to Mars free in your browser.',
+    intro:
+      'Browser-based flight and spaceflight sims with 3D terrain, cockpit controls, and scenic routes.',
+    keywords: [
+      'free flight simulator in browser',
+      'plane simulator online free',
+      'starship mars game browser',
+      'aeris flight simulator',
+    ],
+    match: (g) => ['aeris', 'starship-orbit', 'thinair'].includes(g.id),
+  },
+  'bike-and-motorcycle-browser-games': {
+    title: 'Free Bike, Downhill MTB & Motorcycle Browser Games',
+    heading: 'Bike & Motorcycle Browser Games',
+    description:
+      'Ride downhill mountain bikes, city hire bikes, and rally motorcycles free in your browser.',
+    intro:
+      'Downhill MTB trails, open-world city cycling, and rain-soaked motorcycle rally stages you can play online.',
+    keywords: [
+      'free bike games in browser',
+      'motorcycle game in browser',
+      'downhill mtb browser game',
+      'cycling game online free',
+    ],
+    match: (g) =>
+      [
+        'downhill-mtb',
+        'treeline-downhill',
+        'nonrox-bike',
+        'bike-around-nyc',
+        'boris-bikes',
+        'yatra-kathmandu',
+        'rain-stage-viii',
+        'crab-park',
+      ].includes(g.id),
+  },
+  'fps-and-shooter-browser-games': {
+    title: 'Free FPS, Sniper & Shooter Games in Your Browser',
+    heading: 'FPS & Shooter Browser Games',
+    description:
+      'Play free first-person shooters, sniper games, and multiplayer war games right in your browser.',
+    intro:
+      'Persistent trench warfare, destructible 1v1–4v4 arena shooters, alpine sniping, and AC-130 gunship runs online.',
+    keywords: [
+      'free fps in browser',
+      'shooter games in browser',
+      'sniper game online free',
+      'multiplayer fps browser game',
+      'ac 130 game in browser',
+    ],
+    match: (g) => ['wholehog', 'demolition-day', 'coldbore', 'overtime-brawl', 'bodycam'].includes(g.id),
   },
 };
 

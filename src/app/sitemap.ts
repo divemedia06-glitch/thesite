@@ -50,6 +50,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'multiplayer-browser-games-with-friends',
     'quick-browser-games',
     'off-road-and-rally-browser-games',
+    'gta-style-open-world-browser-games',
+    'flight-simulator-browser-games',
+    'bike-and-motorcycle-browser-games',
+    'fps-and-shooter-browser-games',
   ].map((slug) => ({
     url: absoluteUrl(`/collections/${slug}`),
     lastModified: new Date(latestRelease),
