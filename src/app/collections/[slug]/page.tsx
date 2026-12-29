@@ -110,6 +110,11 @@ const SEO_COLLECTIONS: Record<string, CollectionSeoDef> = {
         'boris-bikes',
         'yatra-kathmandu',
         'auranthe',
+        'kolkata-open-city',
+        'the-6ix',
+        'meter-down-mumbai',
+        'kudowa-zdroj',
+        'rta-criminal',
       ].includes(g.id),
   },
   'flight-simulator-browser-games': {
