@@ -54,6 +54,33 @@ export const STORE_GENRES: StoreGenre[] = [
 
 export const GAMES: GameEntry[] = [
   {
+    id: 'wholehog',
+    title: 'WHOLEHOG',
+    creator: 'game.playwholehog.com',
+    genre: 'Multiplayer',
+    subgenres: ['Multiplayer', 'Action', 'Strategy'],
+    tech: 'WebGL',
+    rating: 0,
+    reviewCount: 0,
+    sentiment: 'No ratings yet',
+    plays: 0,
+    session: '10–30 min',
+    released: '2026-12-29',
+    featuredHero: true,
+    featuredCarousel: true,
+    spotlight: true,
+    kicker: 'Persistent FPS War',
+    tagline: 'First-person persistent war in your browser: shoot, dig trenches and haul supplies in battles lasting up to 72 hours.',
+    description:
+      'Deploy into a persistent first-person war directly in your browser. Fight on the front line, dig trenches, and haul supplies across battles that run for up to 72 hours.',
+    controls: 'WASD move · Mouse aim & shoot',
+    tags: ['FPS', 'Multiplayer', 'War', 'Persistent'],
+    seoKeywords: ['WHOLEHOG game', 'playwholehog', 'persistent browser FPS war', 'trench war browser game'],
+    playUrl: 'https://game.playwholehog.com/',
+    coverImage: '/screens/wholehog.webp',
+    art: { id: 'wholehog', theme: 'cozy', colors: ['#1c1917', '#3f3f46', '#65a30d'], accent: '#a3e635' },
+  },
+  {
     id: 'spider-simulator',
     title: 'Spider Simulator',
     creator: 'openwebarcade.com',
