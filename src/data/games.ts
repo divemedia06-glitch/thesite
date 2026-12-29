@@ -54,6 +54,33 @@ export const STORE_GENRES: StoreGenre[] = [
 
 export const GAMES: GameEntry[] = [
   {
+    id: 'moon-rally',
+    title: 'MOON RALLY',
+    creator: 'moonrally.racing',
+    genre: 'Racing',
+    subgenres: ['Racing', 'Arcade', 'Sports'],
+    tech: 'Three.js',
+    rating: 0,
+    reviewCount: 0,
+    sentiment: 'No ratings yet',
+    plays: 0,
+    session: '3–10 min',
+    released: '2026-12-29',
+    featuredHero: true,
+    featuredCarousel: true,
+    spotlight: true,
+    kicker: 'Lunar Rally',
+    tagline: 'A low-gravity rally game on the Moon. Hit LEAP, flip over craters, and race with Earth in the sky.',
+    description:
+      'Race across craters under low lunar gravity with Earth hanging on the horizon. Hit LEAP for huge air, land flips for momentum, and climb the global leaderboard in Three.js.',
+    controls: 'WASD / Arrows to drive · LEAP control on HUD',
+    tags: ['Rally', 'Moon', 'Low Gravity', 'Leaderboard'],
+    seoKeywords: ['MOON RALLY', 'moonrally racing', 'lunar rally browser game', 'Three.js moon racing'],
+    playUrl: 'https://moonrally.racing/',
+    coverImage: '/screens/moon-rally.webp',
+    art: { id: 'moon-rally', theme: 'space', colors: ['#050814', '#1e293b', '#38bdf8'], accent: '#7dd3fc' },
+  },
+  {
     id: 'demolition-day',
     title: 'YC Demolition Day',
     creator: 'purrnet.dev',
