@@ -54,6 +54,33 @@ export const STORE_GENRES: StoreGenre[] = [
 
 export const GAMES: GameEntry[] = [
   {
+    id: 'spider-simulator',
+    title: 'Spider Simulator',
+    creator: 'openwebarcade.com',
+    genre: 'Simulation',
+    subgenres: ['Simulation', 'Action', 'Arcade'],
+    tech: 'Three.js',
+    rating: 0,
+    reviewCount: 0,
+    sentiment: 'No ratings yet',
+    plays: 0,
+    session: '3–10 min',
+    released: '2026-12-29',
+    featuredHero: true,
+    featuredCarousel: true,
+    spotlight: true,
+    kicker: 'Silk Chase',
+    tagline: 'Catch another spider’s silk in midair and chase them up the alarm clock.',
+    description:
+      'Play as a spider swinging across giant everyday objects in Three.js. Catch rival silk midair, climb the alarm clock, and explore right in your browser.',
+    controls: 'WASD move · Mouse look · Jump / silk controls on HUD',
+    tags: ['Spider', 'Simulation', 'Three.js', '3D'],
+    seoKeywords: ['Spider Simulator browser game', 'openwebarcade spider simulator', 'Three.js spider game'],
+    playUrl: 'https://openwebarcade.com/games/spider-simulator',
+    coverImage: '/screens/spider-simulator.webp',
+    art: { id: 'spider-simulator', theme: 'cozy', colors: ['#1c1917', '#44403c', '#d97706'], accent: '#fbbf24' },
+  },
+  {
     id: 'manhattan-patch',
     title: 'Manhattan',
     creator: 'patch.gg',
