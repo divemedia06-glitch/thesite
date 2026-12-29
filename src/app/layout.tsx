@@ -51,10 +51,10 @@ export const metadata: Metadata = {
     url: absoluteUrl('/'),
     images: [
       {
-        url: absoluteUrl('/screens/mud-wheels.webp'),
-        width: 960,
-        height: 540,
-        alt: 'Browser Game Store — curated free web games',
+        url: absoluteUrl('/og-collage.jpg'),
+        width: 1200,
+        height: 630,
+        alt: 'Browser Game Store — collage of free web games',
       },
     ],
   },
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${SITE_NAME} — Play the Best Free Browser Games Online`,
     description: SITE_DESCRIPTION,
-    images: [absoluteUrl('/screens/mud-wheels.webp')],
+    images: [absoluteUrl('/og-collage.jpg')],
   },
 };
 

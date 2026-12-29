@@ -42,7 +42,7 @@ export function absoluteUrl(path = '/'): string {
 export function getGameImageUrl(game: GameEntry): string {
   if (game.coverImage && game.coverImage.startsWith('http')) return game.coverImage;
   if (game.coverImage) return absoluteUrl(game.coverImage);
-  return absoluteUrl('/screens/mud-wheels.webp');
+  return absoluteUrl('/og-collage.jpg');
 }
 
 export function buildWebsiteJsonLd() {

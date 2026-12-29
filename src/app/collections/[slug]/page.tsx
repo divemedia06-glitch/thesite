@@ -191,7 +191,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: col.title,
       description: col.description,
       url,
-      images: [{ url: absoluteUrl('/screens/mud-wheels.webp'), width: 960, height: 540, alt: col.heading }],
+      images: [{ url: absoluteUrl('/og-collage.jpg'), width: 1200, height: 630, alt: col.heading }],
     },
   };
 }
