@@ -54,6 +54,33 @@ export const STORE_GENRES: StoreGenre[] = [
 
 export const GAMES: GameEntry[] = [
   {
+    id: 'endless-road-alps',
+    title: 'Endless Road — Southern Alps',
+    creator: 'endlessroad-alps.vercel.app',
+    genre: 'Racing',
+    subgenres: ['Racing', 'Simulation'],
+    tech: 'WebGL',
+    rating: 0,
+    reviewCount: 0,
+    sentiment: 'No ratings yet',
+    plays: 0,
+    session: '5–20 min',
+    released: '2026-12-29',
+    featuredHero: true,
+    featuredCarousel: true,
+    spotlight: true,
+    kicker: 'Alpine Road Trip',
+    tagline: 'Drive a 1969 Porsche 912 Targa from a glacial valley to the sea through the Southern Alps.',
+    description:
+      'Drive a 1969 Porsche 912 Targa from a glacial valley to the sea. Take the wheel yourself or let Scenic Cruise follow the road through the Southern Alps right in your browser.',
+    controls: 'WASD / Arrows to drive · Scenic Cruise toggle on HUD',
+    tags: ['Driving', 'Porsche', 'Scenic', '3D'],
+    seoKeywords: ['Endless Road Southern Alps', 'Porsche 912 Targa browser game', 'endlessroad alps vercel'],
+    playUrl: 'https://endlessroad-alps.vercel.app/',
+    coverImage: '/screens/endless-road-alps.webp',
+    art: { id: 'endless-road-alps', theme: 'ocean', colors: ['#0c4a6e', '#1e3a5f', '#475569'], accent: '#7dd3fc' },
+  },
+  {
     id: 'drive-snow',
     title: 'Drive',
     creator: 'drive.colooooors.com',
