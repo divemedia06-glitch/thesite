@@ -14,17 +14,25 @@ export default function AccountPanel() {
   const router = useRouter();
   const params = useSearchParams();
   const nextPath = params.get('next');
+  const resetToken = params.get('reset') || '';
   const safeNext = nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/submit';
 
   const [user, setUser] = useState<UserInfo | null>(null);
   const [loading, setLoading] = useState(true);
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot' | 'reset'>(
+    resetToken ? 'reset' : 'login'
+  );
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+
+  useEffect(() => {
+    if (resetToken) setMode('reset');
+  }, [resetToken]);
 
   useEffect(() => {
     fetch('/api/auth/me')
@@ -34,12 +42,53 @@ export default function AccountPanel() {
       .finally(() => setLoading(false));
   }, []);
 
+  const switchMode = (next: 'login' | 'register' | 'forgot' | 'reset') => {
+    setMode(next);
+    setError(null);
+    setSuccess(null);
+    setFieldErrors({});
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSuccess(null);
     setFieldErrors({});
     setBusy(true);
     try {
+      if (mode === 'forgot') {
+        const res = await fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setError(data.error || 'Could not send reset email.');
+          return;
+        }
+        setSuccess(data.message || 'If an account exists for that email, a reset link has been sent.');
+        return;
+      }
+
+      if (mode === 'reset') {
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: resetToken, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setError(data.error || 'Could not reset password.');
+          if (data.details) setFieldErrors(data.details);
+          return;
+        }
+        setPassword('');
+        setMode('login');
+        setSuccess(data.message || 'Password updated. You can now sign in.');
+        return;
+      }
+
       const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
       const payload = mode === 'login' ? { email, password } : { displayName, email, password };
       const res = await fetch(endpoint, {
@@ -109,22 +158,14 @@ export default function AccountPanel() {
         <button
           type="button"
           className={`filter-chip ${mode === 'login' ? 'active' : ''}`}
-          onClick={() => {
-            setMode('login');
-            setError(null);
-            setFieldErrors({});
-          }}
+          onClick={() => switchMode('login')}
         >
           Sign in
         </button>
         <button
           type="button"
           className={`filter-chip ${mode === 'register' ? 'active' : ''}`}
-          onClick={() => {
-            setMode('register');
-            setError(null);
-            setFieldErrors({});
-          }}
+          onClick={() => switchMode('register')}
         >
           Create account
         </button>
@@ -133,6 +174,23 @@ export default function AccountPanel() {
       {error && (
         <div className="form-alert-error" role="alert">
           {error}
+        </div>
+      )}
+
+      {success && (
+        <div
+          role="status"
+          style={{
+            padding: '10px 12px',
+            borderRadius: 'var(--r-sm)',
+            border: '1.5px solid var(--mint)',
+            background: 'var(--mint-soft)',
+            color: '#14532d',
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
+          {success}
         </div>
       )}
 
@@ -152,35 +210,79 @@ export default function AccountPanel() {
           </label>
         )}
 
-        <label className="submit-label">
-          <span>Email address</span>
-          <input
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-          />
-          {fieldErrors.email && <span className="field-error">{fieldErrors.email[0]}</span>}
-        </label>
+        {mode !== 'reset' && (
+          <label className="submit-label">
+            <span>Email address</span>
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+            />
+            {fieldErrors.email && <span className="field-error">{fieldErrors.email[0]}</span>}
+          </label>
+        )}
 
-        <label className="submit-label">
-          <span>Password</span>
-          <input
-            type="password"
-            required
-            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder={mode === 'login' ? 'Enter password' : 'Min 8 chars, letter + number'}
-          />
-          {fieldErrors.password && <span className="field-error">{fieldErrors.password[0]}</span>}
-        </label>
+        {mode !== 'forgot' && (
+          <label className="submit-label">
+            <span>{mode === 'reset' ? 'New password' : 'Password'}</span>
+            <input
+              type="password"
+              required
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={mode === 'login' ? 'Enter password' : 'Min 8 chars, letter + number'}
+            />
+            {fieldErrors.password && <span className="field-error">{fieldErrors.password[0]}</span>}
+          </label>
+        )}
 
         <button type="submit" className="btn-steam-play" disabled={busy}>
-          {busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
+          {busy
+            ? 'Please wait…'
+            : mode === 'login'
+              ? 'Sign in'
+              : mode === 'register'
+                ? 'Create account'
+                : mode === 'forgot'
+                  ? 'Send reset link'
+                  : 'Update password'}
         </button>
+
+        {mode === 'login' && (
+          <button
+            type="button"
+            onClick={() => switchMode('forgot')}
+            style={{
+              alignSelf: 'flex-start',
+              fontSize: 12.5,
+              fontWeight: 600,
+              color: 'var(--accent)',
+              textDecoration: 'underline',
+            }}
+          >
+            Forgot password?
+          </button>
+        )}
+
+        {(mode === 'forgot' || mode === 'reset') && (
+          <button
+            type="button"
+            onClick={() => switchMode('login')}
+            style={{
+              alignSelf: 'flex-start',
+              fontSize: 12.5,
+              fontWeight: 600,
+              color: 'var(--ink-soft)',
+              textDecoration: 'underline',
+            }}
+          >
+            ← Back to sign in
+          </button>
+        )}
       </form>
 
       <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ink-muted)' }}>
