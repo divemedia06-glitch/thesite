@@ -54,6 +54,33 @@ export const STORE_GENRES: StoreGenre[] = [
 
 export const GAMES: GameEntry[] = [
   {
+    id: 'kaze-street',
+    title: 'Kaze Street',
+    creator: 'kazestreet.ditbardh.com',
+    genre: 'Sports',
+    subgenres: ['Sports', 'Action', 'Arcade'],
+    tech: 'HTML5',
+    rating: 0,
+    reviewCount: 0,
+    sentiment: 'No ratings yet',
+    plays: 0,
+    session: '3–10 min',
+    released: '2026-12-30',
+    featuredHero: true,
+    featuredCarousel: true,
+    spotlight: true,
+    kicker: 'Anime Street Football',
+    tagline: 'Four a side in a caged alley. Charge your spirit, unleash super shots and win the Street Cup.',
+    description:
+      'Play 4v4 anime street football inside a caged alley right in your browser. Charge your spirit meter, trigger super shots, and win the Street Cup on desktop, tablet, or phone.',
+    controls: 'WASD / Arrows move · Shoot & pass controls on HUD · Touch supported',
+    tags: ['Football', 'Sports', 'Anime', 'Mobile Friendly'],
+    seoKeywords: ['Kaze Street game', 'anime street football browser game', 'free football game online'],
+    playUrl: 'https://kazestreet.ditbardh.com/',
+    coverImage: '/screens/kaze-street.webp',
+    art: { id: 'kaze-street', theme: 'cyber', colors: ['#0f172a', '#1d4ed8', '#f97316'], accent: '#fbbf24' },
+  },
+  {
     id: 'blade-runner-legacy',
     title: 'Blade Runner: Legacy',
     creator: 'blade-runner-legacy.pages.dev',
@@ -1927,7 +1954,7 @@ export const CURATED_COLLECTIONS: CuratedCollection[] = [
     id: 'sports-and-outdoor',
     title: 'Sports & Outdoor Action',
     subtitle: 'Tennis, skiing, downhill MTB, ice sports, speedriding, and aerial broomball.',
-    gameIds: ['agi-tennis', 'crab-park', 'thinair', 'downhill-mtb', 'nonrox-bike', 'on-ice-gameghost', 'windmere-lantern-cup', 'riptide-waterpark'],
+    gameIds: ['kaze-street', 'agi-tennis', 'crab-park', 'thinair', 'downhill-mtb', 'nonrox-bike', 'on-ice-gameghost', 'windmere-lantern-cup', 'riptide-waterpark'],
   },
   {
     id: 'atmosphere-and-dailies',
