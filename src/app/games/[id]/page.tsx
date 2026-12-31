@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { GAMES as SEED_GAMES } from '@/data/games';
 import { getGameFromDb, listGamesFromDb } from '@/lib/db';
 import GameStatsActions from '@/components/GameStatsActions';
 import AdSlot from '@/components/AdSlot';
@@ -65,8 +66,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function GameDetailPage({ params }: PageProps) {
   const { id } = await params;
-  const game = await getGameFromDb(id);
-  if (!game) notFound();
+  const dbGame = await getGameFromDb(id);
+  if (!dbGame) notFound();
+
+  // Prefer richer built-in seed copy when present without overwriting live stats.
+  const seedGame = SEED_GAMES.find((g) => g.id === id);
+  const game =
+    seedGame && seedGame.description.length > dbGame.description.length
+      ? { ...dbGame, description: seedGame.description }
+      : dbGame;
 
   const allGames = await listGamesFromDb();
   const jsonLd = buildGameJsonLd(game);

@@ -1125,7 +1125,7 @@ export const GAMES: GameEntry[] = [
     kicker: 'Cliffside Downhill',
     tagline: 'A calm ride down above the sea. One push and the mountain does the rest.',
     description:
-      'Ride downhill across scenic cliffside trails above the sea, city, and jump parks in nonRox Bike. Pedal for speed, drift corners, hop and spin in mid-air, and switch camera views right in your browser.',
+      'nonRox Bike is a relaxed yet fast downhill mountain-bike game built in Three.js with three distinct environments: Sea (cliffside trails overlooking misty coastal waters), City (high-altitude descents above a skyline), and Jumps (big-air stunt lines). You pedal only to build momentum, then let gravity and slope carry you while braking into drifts around tight bends. Holding Space in mid-air lets you spin, and releasing it straightens the bike for a clean landing. Press C to cycle camera angles depending on whether you prefer a close chase view or a wider look down the ridge.',
     controls: '←/→ Steer · ↑ Pedal · ↓ Brake/drift · Space Hop & spin · C Change view',
     tags: ['Downhill', 'Bike', 'Three.js', 'Sports'],
     seoKeywords: ['nonRox Bike', 'downhill bike browser game', 'Three.js mountain bike game'],
@@ -1287,7 +1287,7 @@ export const GAMES: GameEntry[] = [
     kicker: 'Tactical Shooter',
     tagline: 'Choose your role in 3D right in the browser: alpine long-range Sniper or AC-130 gunship overwatch.',
     description:
-      'Switch between prone alpine sniper overwatch across snowy peaks and thermal AC-130 gunship strikes on convoy targets — all running straight in your web browser with zero downloads.',
+      'Coldbore (Sniper or AC-130) lets you pick between two completely different 3D combat roles from the opening screen. In Sniper mode, you go prone in white alpine camouflage on a snowy mountain ridge, adjusting your scope and timing long-range shots across open terrain. Switch to AC-130 mode to look down through monochrome thermal optics from above, tracking moving vehicles along a desert convoy road and calling down explosive strikes with dramatic blast clouds. Each run is short and focused, making it easy to replay both perspectives back to back.',
     controls: 'Mouse aim / shoot · Mode selection on launch screen',
     tags: ['Sniper', 'AC-130', '3D Shooter', 'Action'],
     seoKeywords: ['Coldbore game', 'Sniper or AC-130 browser game', 'alexmichael coldbore', 'free 3D sniper game online'],
@@ -1341,7 +1341,7 @@ export const GAMES: GameEntry[] = [
     kicker: 'Shared 3D World',
     tagline: 'Fly and roam around a shared nostalgic 3D courtyard as a pigeon alongside other players online.',
     description:
-      'Step into the wings of a pigeon inside a shared 3D apartment courtyard. Create a free nickname account, meet other players, and explore the sunlit yard straight from your browser.',
+      'Old Courtyard · Pigeon Flight is a shared 3D multiplayer hangout where you play as a pigeon inside a detailed Eastern European apartment courtyard. The yard is filled with playgrounds, drying laundry lines, trees, benches, and weathered concrete blocks rendered with warm daylight lighting. Once you pick a free nickname, you can walk across the cracked asphalt, flutter between ledges, and fly overhead alongside other real players exploring the same courtyard. It supports both English and Russian interfaces.',
     controls: 'Keyboard / Mouse to walk & fly · Free nickname sign-in required',
     tags: ['Multiplayer', 'Pigeon', '3D Sandbox', 'Indie'],
     seoKeywords: ['Old Courtyard Pigeon Flight', 'pigeon yougame bond', 'multiplayer pigeon browser game'],
@@ -1638,7 +1638,7 @@ export const GAMES: GameEntry[] = [
     kicker: 'GT3 Simulator',
     tagline: 'Drive a Porsche 992 GT3 R at Portimão in your browser. Practice all 15 turns, chase ghosts, or sprint live.',
     description:
-      'Drive a Porsche 992 GT3 R at Portimão in your browser. Practice any of the 15 turns, chase a ghost lap or join a live sprint.',
+      'Open Racer puts you in the cockpit of a Porsche 992 GT3 R at Autódromo Internacional do Algarve (Portimão), featuring all 15 corners and elevation changes of the Portuguese circuit. Instead of forcing full races every time, it lets you drill individual turns, dial in braking markers, and chase ghost laps to shave tenths off your personal best. When you want competition, you can join live multiplayer sprint lobbies directly from the same screen, making it one of the most focused GT3 practice sims running natively in WebGL.',
     controls: 'Keyboard steering / pedals · Turn practice & live sprint lobbies',
     tags: ['GT3 Sim', 'Ghost Laps', 'Multiplayer', 'Porsche 992'],
     seoKeywords: ['Open Racer', 'Porsche 992 GT3 R browser simulator', 'Portimao racing sim online', 'free GT3 browser game'],
